@@ -355,24 +355,70 @@ erDiagram
     ContactMessage }o--|| SiteSettings : "site-wide"
 ```
 
+### 5.1.1 Brief requirement → implementation mapping
+
+| Brief requirement | Prisma model | Physical table | Status |
+| --- | --- | --- | --- |
+| `users` | `User` | `user` | ⚠️ Renamed to satisfy better-auth's adapter contract (see §5.2) |
+| `profile` | `Profile` | `profile` | ✅ |
+| `projects` | `Project` | `project` | ✅ |
+| `project_images` | `ProjectImage` | `project_image` | ✅ |
+| `skills` | `Skill` | `skill` | ✅ |
+| `experiences` | `Experience` | `experience` | ✅ |
+| `educations` | `Education` | `education` | ✅ |
+| `certificates` | `Certificate` | `certificate` | ✅ |
+| `blog_posts` | `BlogPost` | `blog_post` | ✅ |
+| `blog_categories` | `BlogCategory` | `blog_category` | ✅ |
+| `blog_tags` | `BlogTag` | `blog_tag` | ✅ |
+| `blog_post_tags` | `BlogPostTag` | `blog_post_tag` | ✅ |
+| `contact_messages` | `ContactMessage` | `contact_message` | ✅ |
+| `site_settings` | `SiteSettings` | `site_settings` | ✅ |
+| *(implied by Auth)* | `Session` | `session` | ➕ Added by better-auth |
+| *(implied by Auth)* | `Account` | `account` | ➕ Added by better-auth |
+| *(implied by Auth)* | `Verification` | `verification` | ➕ Added by better-auth |
+| *(implied by the tech filter)* | `ProjectSkill` | `ProjectSkill` | ➕ Join table linking projects ↔ skills |
+
+**18 tables in total** — 14 from the brief (one renamed), plus 3 auth tables and 1
+join table required by the project↔skill filtering feature.
+
 ### 5.2 Table specifications
 
-#### `users` — authentication principals
+#### `user` — authentication principals
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | `text` (uuid) | PK |
 | `name` | `text` | |
-| `email` | `text` | **unique**, citext-equivalent via lower-case normalisation on write |
+| `email` | `text` | **unique** — normalised to lower case on write |
 | `emailVerified` | `boolean` | |
 | `image` | `text?` | |
 | `role` | `text` | `admin` \| `user` — backs the admin gate |
 | `banned` / `banReason` / `banExpires` | | better-auth `admin` plugin fields |
 | `createdAt` / `updatedAt` | `timestamptz` | |
 
-> Auth.js-style tables (`users`/`accounts`/`sessions`/`verifications`) are provided by
-> better-auth's Prisma adapter; the adapter expects a `user` model with `email`/`name`/
-> `emailVerified`/`image` and a `role` column.
+> **Model names follow better-auth's Prisma adapter**, not the brief's plural names.
+> The adapter looks up models by their exact singular names (`user`, `session`,
+> `account`, `verification`) and maps them to lower-case physical tables via
+> `@map("user")`, `@map("session")`, etc. The brief's `users` table is therefore
+> implemented as the `user` model — the physical table is `"user"`.
+>
+> The adapter also expects a `role` column on the user model, which the brief
+> requires for admin authorization. This is the one place the implementation
+> follows better-auth's contract over the brief's naming.
+>
+> The remaining tables in the brief keep their plural Prisma model names
+> (`profile`, `projects`, `blog_posts`, …) and are mapped to snake_case physical
+> tables (`project`, `blog_post`, `blog_category`, `blog_tag`, `blog_post_tag`,
+> `project_image`, `contact_message`, `site_settings`, `experience`, `education`,
+> `certificate`, `skill`).
+
+#### `session`, `account`, `verification` — better-auth managed
+
+| Model | Key columns | Notes |
+| --- | --- | --- |
+| `session` | `token` (unique), `expiresAt`, `userId`, `ipAddress`, `userAgent` | Server-side sessions → immediate revocation on sign-out |
+| `account` | `accountId`, `providerId`, `userId`, `password` | `providerId = "credential"` for email/password sign-in |
+| `verification` | `identifier`, `value`, `expiresAt` | Email verification tokens |
 
 #### `profile` — single-row personal data
 
