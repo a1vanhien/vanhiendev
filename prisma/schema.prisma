@@ -1,0 +1,435 @@
+// Prisma 7 schema — Personal Developer Portfolio
+//
+// NOTE (Prisma 7 breaking changes):
+//  - Generator must be "prisma-client" (not the deprecated "prisma-client-js").
+//  - `output` is REQUIRED; the client is no longer generated into node_modules.
+//  - The datasource `url` is configured in prisma.config.ts, not here.
+//
+// Docs: https://www.prisma.io/docs/orm/prisma-schema/overview/generators
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  generatedFileExtension = "ts"
+  // `tsx` (used for the seed script) cannot resolve generated `.js` import specifiers.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Authentication (better-auth Prisma adapter)
+// Model names follow better-auth's expectations; physical table names are
+// lower-cased via @map to match better-auth's default PostgreSQL schema.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  /// Authorization role. "admin" grants access to /admin. Backs the admin gate.
+  role          String?   @default("user")
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  @@map("user")
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verification")
+  @@index([identifier])
+}
+
+// ---------------------------------------------------------------------------
+// Profile — single-row singleton ("profile" record id is the fixed value
+// `default`, enforced in application code via a unique constraint on `id`).
+// ---------------------------------------------------------------------------
+
+model Profile {
+  id        String @id @default("default")
+  fullName  String
+  title     String
+  avatarUrl String?
+  resumeUrl String?
+
+  shortBio String
+  bio      String
+
+  email String?
+  phone String?
+  location String?
+
+  availableForWork Boolean @default(true)
+  yearsOfExperience Int     @default(0)
+
+  githubUrl   String?
+  linkedinUrl String?
+  twitterUrl  String?
+  websiteUrl  String?
+
+  /// Learning journey narrative (Markdown).
+  journey String?
+  /// Technology interests.
+  interests String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  educations   Education[]
+  experiences  Experience[]
+  certificates Certificate[]
+
+  @@map("profile")
+}
+
+// ---------------------------------------------------------------------------
+// Projects
+// ---------------------------------------------------------------------------
+
+model Project {
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  title       String
+  summary     String
+  description String
+
+  /// Structured detail-page sections.
+  problem   String?
+  solution  String?
+  features  String[] @default([])
+
+  thumbnailUrl String?
+  githubUrl    String?
+  liveUrl      String?
+
+  isFeatured  Boolean @default(false)
+  isPublished Boolean @default(true)
+  order       Int     @default(0)
+
+  seoTitle       String?
+  seoDescription String?
+  seoImageUrl    String?
+
+  viewCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  images ProjectImage[]
+  skills ProjectSkill[]
+
+  @@map("project")
+  @@index([isPublished, isFeatured])
+  @@index([isPublished, order])
+  @@index([slug])
+}
+
+model ProjectImage {
+  id        String @id @default(uuid())
+  projectId String
+  url       String
+  alt       String
+  caption   String?
+  order     Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_image")
+  @@index([projectId, order])
+}
+
+// ---------------------------------------------------------------------------
+// Skills
+// ---------------------------------------------------------------------------
+
+model Skill {
+  id       String @id @default(uuid())
+  name     String
+  category String @default("other")
+  /// Proficiency 1-5. Clamped by Zod at the application boundary.
+  level    Int    @default(3)
+  icon     String?
+  url      String?
+  yearsOfUse Int?
+  order    Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects ProjectSkill[]
+
+  @@map("skill")
+  @@index([category, order])
+}
+
+model ProjectSkill {
+  projectId String
+  skillId   String
+  /// Optional display order within the project's tech-stack list.
+  order     Int @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+}
+
+// ---------------------------------------------------------------------------
+// Experience, Education, Certificates
+// ---------------------------------------------------------------------------
+
+model Experience {
+  id             String    @id @default(uuid())
+  profileId      String
+  company        String
+  position       String
+  description    String
+  location       String?
+  employmentType String?
+  startDate      DateTime?
+  endDate        DateTime?
+  isCurrent      Boolean   @default(false)
+  order          Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("experience")
+  @@index([profileId, order])
+  @@index([isCurrent])
+}
+
+model Education {
+  id            String    @id @default(uuid())
+  profileId     String
+  institution   String
+  degree        String
+  fieldOfStudy  String?
+  description   String?
+  startDate     DateTime?
+  endDate       DateTime?
+  grade         String?
+  url           String?
+  order         Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("education")
+  @@index([profileId, order])
+}
+
+model Certificate {
+  id            String    @id @default(uuid())
+  profileId     String
+  name          String
+  issuer        String
+  issueDate     DateTime?
+  expiryDate    DateTime?
+  credentialId  String?
+  credentialUrl String?
+  imageUrl      String?
+  order         Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("certificate")
+  @@index([profileId, order])
+}
+
+// ---------------------------------------------------------------------------
+// Blog
+// ---------------------------------------------------------------------------
+
+model BlogPost {
+  id        String @id @default(uuid())
+  slug      String @unique
+  title     String
+  excerpt   String
+  /// Markdown source. Rendered + sanitised server-side (never raw HTML).
+  content   String
+  coverImageUrl String?
+
+  status      String    @default("draft")
+  publishedAt DateTime?
+  readingTimeMinutes Int @default(1)
+  viewCount   Int       @default(0)
+  isFeatured  Boolean   @default(false)
+
+  seoTitle       String?
+  seoDescription String?
+  seoImageUrl    String?
+
+  categoryId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category BlogCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags     BlogPostTag[]
+
+  @@map("blog_post")
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([isFeatured])
+  @@index([slug])
+}
+
+model BlogCategory {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts BlogPost[]
+
+  @@map("blog_category")
+  @@index([order])
+}
+
+model BlogTag {
+  id   String @id @default(uuid())
+  name String @unique
+  slug String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts BlogPostTag[]
+
+  @@map("blog_tag")
+}
+
+model BlogPostTag {
+  postId String
+  tagId  String
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+// ---------------------------------------------------------------------------
+// Contact & Settings
+// ---------------------------------------------------------------------------
+
+model ContactMessage {
+  id      String  @id @default(uuid())
+  name    String
+  email   String
+  subject String?
+  message String
+
+  isRead  Boolean @default(false)
+  isSpam  Boolean @default(false)
+
+  /// Hashed IP — the raw IP is never persisted (privacy).
+  ipHash    String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@map("contact_message")
+  @@index([isRead, isSpam])
+  @@index([createdAt])
+}
+
+model SiteSettings {
+  id                String   @id @default("default")
+  siteName          String
+  siteUrl           String
+  siteDescription   String
+  defaultOgImageUrl String?
+  defaultTheme      String   @default("system")
+  accentColor       String   @default("#6366f1")
+
+  email        String?
+  phone        String?
+  githubUrl    String?
+  linkedinUrl  String?
+  twitterUrl   String?
+  contactToEmail String?
+
+  allowContactForm Boolean @default(true)
+  showCookieBanner Boolean @default(false)
+  analyticsId      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
