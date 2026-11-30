@@ -19,6 +19,9 @@ next-env.d.ts
 # Prisma 7 generates the client into the source tree (not node_modules).
 src/generated/
 
+# Local PGlite database (embedded PostgreSQL development server).
+.pglite/
+
 # Environment variables
 .env
 .env.local

@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logDatabaseUnavailable } from "@/lib/queries/helpers";
+import { withDateFields } from "@/lib/utils/date";
 
 export const PROJECTS_TAG = "projects";
 
@@ -96,7 +97,7 @@ export const getFeaturedProjects = unstable_cache(
 export const getProjectBySlug = unstable_cache(
   async (slug: string) => {
     try {
-      return await prisma.project.findFirst({
+      const project = await prisma.project.findFirst({
         where: { slug, isPublished: true },
         include: {
           images: { orderBy: { order: "asc" } },
@@ -106,6 +107,11 @@ export const getProjectBySlug = unstable_cache(
           },
         },
       });
+
+      if (!project) return null;
+
+      // Rehydrate the date fields — see `toDate` for why this is necessary.
+      return withDateFields(project, "createdAt", "updatedAt");
     } catch (error) {
       logDatabaseUnavailable("project detail", error);
       return null;

@@ -12,13 +12,34 @@ import { z } from "zod";
  * This module is server-only — never import it from a Client Component.
  */
 
+/**
+ * Treats an empty string as an unset value.
+ *
+ * `.env` files commonly declare optional variables as `SMTP_HOST=""`. Without
+ * this, such a value would fail validation for fields that have a stricter
+ * format (e.g. `CONTACT_TO_EMAIL`), even though the variable is clearly
+ * "not configured".
+ */
+const emptyStringAsUndefined = (value: unknown): unknown =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
   // --- Database -----------------------------------------------------------
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  DIRECT_DATABASE_URL: z.string().optional(),
-  SHADOW_DATABASE_URL: z.string().optional(),
+  DIRECT_DATABASE_URL: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+  SHADOW_DATABASE_URL: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+  /**
+   * TLS mode for the database connection.
+   * - `disable`     — no TLS handshake at all (local PGlite development server).
+   * - `no-verify`   — TLS, but the server certificate is not validated.
+   * - `verify-full` — TLS with full certificate validation.
+   *
+   * Left undefined so that the default can depend on `NODE_ENV` — production
+   * defaults to `verify-full`, everything else to `no-verify`.
+   */
+  DATABASE_SSL: z.enum(["disable", "no-verify", "verify-full"]).optional(),
 
   // --- Auth ---------------------------------------------------------------
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
@@ -29,13 +50,12 @@ const serverEnvSchema = z.object({
   REVALIDATE_SECRET: z.string().min(16, "REVALIDATE_SECRET must be at least 16 characters"),
 
   // --- Mail (optional) ----------------------------------------------------
-  SMTP_HOST: z.string().optional(),
+  SMTP_HOST: z.preprocess(emptyStringAsUndefined, z.string().optional()),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASSWORD: z.string().optional(),
-  CONTACT_TO_EMAIL: z.email().optional(),
-  RESEND_API_KEY: z.string().optional(),
-
+  SMTP_USER: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+  SMTP_PASSWORD: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+  CONTACT_TO_EMAIL: z.preprocess(emptyStringAsUndefined, z.email().optional()),
+  RESEND_API_KEY: z.preprocess(emptyStringAsUndefined, z.string().optional()),
   // --- Uploads ------------------------------------------------------------
   UPLOAD_DIR: z.string().default("./public/uploads"),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(5),
@@ -66,6 +86,7 @@ export function getServerEnv({ strict = true }: { strict?: boolean } = {}): Serv
     ? serverEnvSchema
     : serverEnvSchema.partial().extend({
         NODE_ENV: serverEnvSchema.shape.NODE_ENV,
+        DATABASE_SSL: serverEnvSchema.shape.DATABASE_SSL,
         SMTP_PORT: serverEnvSchema.shape.SMTP_PORT,
         UPLOAD_DIR: serverEnvSchema.shape.UPLOAD_DIR,
         MAX_UPLOAD_MB: serverEnvSchema.shape.MAX_UPLOAD_MB,

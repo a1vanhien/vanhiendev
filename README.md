@@ -15,8 +15,8 @@ Admin Dashboard for managing every piece of content.
 | 1 — Repository Analysis | ✅ Complete | Empty greenfield workspace; toolchain audited |
 | 2 — Architecture | ✅ Complete | Stack verified, schema designed, docs written, foundation built & verified |
 | 3 — Design System & App Shell | 🟡 In progress | Tokens, core primitives, navbar/footer, theme switcher done. Remaining primitives, hooks, loading states still to do |
-| 4 — Data Layer & Database | 🟡 In progress | Schema, migration SQL, seed, Prisma client all done. Live-DB verification blocked on provisioning PostgreSQL |
-| 5 — Auth & Backend | ⬜ Not started | Requires Phase 4's live database |
+| 4 — Data Layer & Database | ✅ Complete | Schema, migration SQL, seed, Prisma client all done and **verified against a live database** (PGlite) |
+| 5 — Auth & Backend | 🟡 In progress | Prisma adapter + schema ready; better-auth wiring and Server Actions to do |
 | 6 — Public Pages | ⬜ Not started | Home page shell built; pages, SEO layer, animations to do |
 | 7 — Admin Dashboard | ⬜ Not started | |
 | 8 — Testing & Hardening | ⬜ Not started | Unit-test harness in place; E2E + CI to do |
@@ -101,8 +101,14 @@ Full details: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 - Node.js **≥ 20.19** (the project targets Node 22 LTS — see `.nvmrc`)
 - npm ≥ 10
 - **PostgreSQL 16+** — either a local install, a Docker container, or a hosted
-  instance (Neon / Supabase). There is no Docker or Postgres on the development
-  machine yet, so one of these must be provisioned before Phase 4 can be verified.
+  instance (Neon / Supabase).
+
+> **No PostgreSQL installed? No problem.**
+> The project ships an embedded PostgreSQL server based on
+> [PGlite](https://pglite.dev) — real PostgreSQL compiled to WebAssembly,
+> served over the standard Postgres wire protocol. The application, the Prisma
+> CLI and `psql` all talk to it unchanged, so no system software is required.
+> See [Embedded database (PGlite)](#embedded-database-pglite).
 
 ### Setup
 
@@ -113,18 +119,49 @@ npm install
 # 2. Create the local environment file
 cp .env.example .env.local    # Windows: copy .env.example .env.local
 
-# 3. Point DATABASE_URL at your PostgreSQL instance, then:
-npm run verify:env           # validates configuration, lists any warnings
+# 3. Start the embedded PostgreSQL server (terminal 1)
+npm run db:server             # listens on 127.0.0.1:5432
 
-# 4. Create the database schema, generate the client and seed demo data
+# 4. Point DATABASE_URL at your database, then:
+npm run verify:env            # validates configuration, lists any warnings
+
+# 5. Create the schema, generate the client and seed demo data
 npm run db:setup              # migrate deploy + generate + seed
 
-# 5. Start the development server
+# 6. Start the development server (terminal 2)
 npm run dev                   # http://localhost:3000
 ```
 
 The seed creates an admin account from `SEED_ADMIN_EMAIL` /
 `SEED_ADMIN_PASSWORD` (default `admin@example.com` / `ChangeMe123!` — change it).
+
+### Embedded database (PGlite)
+
+`npm run db:server` starts a PGlite-backed PostgreSQL server:
+
+| | |
+| --- | --- |
+| Connection string | `postgresql://postgres:postgres@127.0.0.1:5432/portfolio?schema=public` |
+| Data directory | `.pglite/` (gitignored, survives restarts) |
+| Postgres version | 19.0 |
+
+Because it speaks the real wire protocol, the whole toolchain works normally:
+
+```bash
+npm run db:server              # start the server
+npm run db:server:reset        # start it with a fresh, empty database
+npm run db:setup               # migrate deploy + generate + seed
+npx prisma studio              # browse the data in a GUI
+```
+
+To use a real PostgreSQL server instead, point `DATABASE_URL` at it and set
+`DATABASE_SSL` accordingly:
+
+| `DATABASE_SSL` | Behaviour |
+| --- | --- |
+| `disable` | No TLS handshake (the local PGlite server) |
+| `no-verify` | TLS, server certificate not validated — development default |
+| `verify-full` | TLS with full certificate validation — production default |
 
 ---
 
@@ -175,6 +212,8 @@ src/
 | `npm run db:deploy` | Apply pending migrations (production) |
 | `npm run db:seed` | Seed demo data (idempotent) |
 | `npm run db:setup` | migrate deploy + generate + seed |
+| `npm run db:server` | Start the embedded PGlite PostgreSQL server |
+| `npm run db:server:reset` | Start it with a fresh, empty database |
 | `npm run db:studio` | Prisma Studio |
 | `npm run verify:env` | Validate the environment configuration |
 | `npm run audit` | `npm audit --audit-level=high` |
@@ -187,6 +226,7 @@ src/
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
+| `DATABASE_SSL` | ➖ | `disable` \| `no-verify` \| `verify-full` (default: `verify-full` in production, `no-verify` otherwise) |
 | `BETTER_AUTH_SECRET` | ✅ | ≥ 32 chars; signs sessions |
 | `BETTER_AUTH_URL` | ✅ | Canonical app URL |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Public URL (metadata, sitemap, OG) |

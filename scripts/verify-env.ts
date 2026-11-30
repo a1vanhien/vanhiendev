@@ -5,7 +5,9 @@
  * Exits with a non-zero code and an actionable message on any problem.
  */
 
-import "dotenv/config";
+import { loadEnvironment } from "./load-env";
+
+loadEnvironment();
 
 import { z } from "zod";
 
@@ -27,7 +29,22 @@ const schema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
-const parsed = schema.safeParse(process.env);
+/**
+ * Treats an empty string as an unset value.
+ *
+ * `.env` files commonly declare optional variables as `SMTP_HOST=""`. Without
+ * this, such a value would fail validation for fields that have a stricter
+ * format (e.g. `CONTACT_TO_EMAIL`), even though the variable is clearly
+ * "not configured".
+ */
+const emptyStringAsUndefined = (value: unknown): unknown =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const parsed = schema.safeParse(
+  Object.fromEntries(
+    Object.entries(process.env).map(([key, value]) => [key, emptyStringAsUndefined(value)]),
+  ),
+);
 
 if (!parsed.success) {
   console.error("\n✗ Environment configuration is invalid:\n");

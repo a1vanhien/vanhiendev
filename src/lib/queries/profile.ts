@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logDatabaseUnavailable } from "@/lib/queries/helpers";
+import { withDateFields } from "@/lib/utils/date";
 import type { Profile } from "@/generated/prisma/client";
 
 export const PROFILE_TAG = "profile";
@@ -17,7 +18,11 @@ export const PROFILE_TAG = "profile";
 export const getProfile = unstable_cache(
   async (): Promise<Profile | null> => {
     try {
-      return await prisma.profile.findUnique({ where: { id: "default" } });
+      const profile = await prisma.profile.findUnique({ where: { id: "default" } });
+      if (!profile) return null;
+
+      // Rehydrate the date fields — see `toDate` for why this is necessary.
+      return withDateFields(profile, "createdAt", "updatedAt");
     } catch (error) {
       logDatabaseUnavailable("profile", error);
       return null;

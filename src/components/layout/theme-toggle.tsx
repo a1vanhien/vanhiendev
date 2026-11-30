@@ -10,12 +10,20 @@ export interface ThemeToggleProps {
 
 /**
  * Switches between light and dark mode.
- * The current theme is applied before first paint by the bootstrap script in
- * the root layout, so this component only needs to handle user interaction.
+ *
+ * HYDRATION NOTE
+ * --------------
+ * The visible icon and the accessible label are driven by **CSS** (keyed off
+ * the `data-theme` attribute that the blocking bootstrap script sets on
+ * <html> before the first paint) rather than by React state.
+ *
+ * If the icon were chosen from React state, the server would render "dark"
+ * (it cannot know the visitor's preference) while the client rendered
+ * "light" — producing a hydration mismatch on every page load for visitors
+ * whose stored or OS theme is light.
  */
 export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { resolvedTheme, toggleTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const { toggleTheme } = useTheme();
 
   return (
     <button
@@ -28,14 +36,15 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,
       )}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      {isDark ? (
-        <Sun className="size-4" aria-hidden="true" />
-      ) : (
-        <Moon className="size-4" aria-hidden="true" />
-      )}
+      {/* Icons are swapped by CSS based on `data-theme` — see globals.css. */}
+      <Sun className="theme-toggle-icon theme-toggle-icon--sun size-4" aria-hidden="true" />
+      <Moon className="theme-toggle-icon theme-toggle-icon--moon size-4" aria-hidden="true" />
+
+      {/* The accessible name is likewise swapped by CSS, so the server and
+          client markup stay identical. */}
+      <span className="sr-only theme-toggle-icon--sun">Switch to light theme</span>
+      <span className="sr-only theme-toggle-icon--moon">Switch to dark theme</span>
     </button>
   );
 }

@@ -58,6 +58,23 @@
 }
 
 /* --------------------------------------------------------------------------
+   Theme toggle icon swap.
+
+   The icon (and the screen-reader label) is chosen by CSS rather than React
+   state, so the server-rendered HTML and the first client render are
+   identical. This avoids a hydration mismatch for every visitor whose stored
+   or OS theme is light.
+   -------------------------------------------------------------------------- */
+.theme-toggle-icon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-toggle-icon--sun,
+:root[data-theme="dark"] .theme-toggle-icon--moon {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
    Base
    -------------------------------------------------------------------------- */
 @layer base {

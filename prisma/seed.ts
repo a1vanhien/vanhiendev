@@ -8,7 +8,9 @@
  * Run with: `npm run db:seed`
  */
 
-import "dotenv/config";
+import { loadEnvironment } from "../scripts/load-env";
+
+loadEnvironment();
 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "@better-auth/utils/password";
@@ -21,9 +23,20 @@ if (!databaseUrl) {
   );
 }
 
+// TLS mode mirrors the application's own resolution (see `src/lib/db.ts`):
+// `verify-full` in production, `no-verify` otherwise, `disable` when the
+// environment explicitly asks for a plain (non-TLS) connection.
+const sslMode =
+  process.env.DATABASE_SSL ?? (process.env.NODE_ENV === "production" ? "verify-full" : "no-verify");
+
 const adapter = new PrismaPg({
   connectionString: databaseUrl,
-  ssl: process.env.NODE_ENV === "production" ? undefined : { rejectUnauthorized: false },
+  ssl:
+    sslMode === "disable"
+      ? false
+      : sslMode === "verify-full"
+        ? { rejectUnauthorized: true }
+        : { rejectUnauthorized: false },
 });
 
 const prisma = new PrismaClient({ adapter });

@@ -24,11 +24,29 @@ function createPrismaClient(): PrismaClient {
   // a live database. Runtime requests use the strict schema (see getServerEnv).
   const env = getServerEnv({ strict: process.env.NEXT_PHASE !== "phase-production-build" });
 
+  // TLS mode for the database connection.
+  //
+  //  - `verify-full` — full certificate validation. The production default.
+  //  - `no-verify`   — TLS without certificate validation. The development
+  //                    default, for a local server with a self-signed cert.
+  //  - `disable`     — no TLS handshake at all. Required by the local PGlite
+  //                    development server, which speaks plain Postgres.
+  //
+  // Note that `next build` sets NODE_ENV=production, so the environment
+  // variable is what decides the mode — not NODE_ENV alone. Otherwise a
+  // production build against a local database would fail to prerender.
+  const sslMode = env.DATABASE_SSL ?? (env.NODE_ENV === "production" ? "verify-full" : "no-verify");
+
+  const ssl =
+    sslMode === "disable"
+      ? false
+      : sslMode === "verify-full"
+        ? { rejectUnauthorized: true }
+        : { rejectUnauthorized: false };
+
   const adapter = new PrismaPg({
     connectionString: env.DIRECT_DATABASE_URL ?? env.DATABASE_URL,
-    // Prisma 7 uses `pg` directly and therefore enforces TLS certificate
-    // validation. Local development without TLS must disable it explicitly.
-    ssl: env.NODE_ENV === "production" ? undefined : { rejectUnauthorized: false },
+    ssl,
     max: 10,
   });
 

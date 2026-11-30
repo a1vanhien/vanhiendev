@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logDatabaseUnavailable } from "@/lib/queries/helpers";
+import { toDate, withDateFields } from "@/lib/utils/date";
 
 export const BLOG_TAG = "blog";
 
@@ -47,7 +48,13 @@ function toListItem(post: {
   category: { id: string; name: string; slug: string } | null;
   tags: { tag: { id: string; name: string; slug: string } }[];
 }): PostListItem {
-  return { ...post, tags: post.tags.map((link) => link.tag) };
+  return {
+    ...post,
+    // `unstable_cache` JSON-serialises its result, so a cached `publishedAt`
+    // arrives as an ISO string. Rehydrate it so the type is always `Date`.
+    publishedAt: toDate(post.publishedAt),
+    tags: post.tags.map((link) => link.tag),
+  };
 }
 
 /** All published posts, newest first. */
@@ -93,13 +100,18 @@ export const getLatestPosts = unstable_cache(
 export const getPostBySlug = unstable_cache(
   async (slug: string) => {
     try {
-      return await prisma.blogPost.findFirst({
+      const post = await prisma.blogPost.findFirst({
         where: { slug, status: "published" },
         include: {
           category: { select: { id: true, name: true, slug: true } },
           tags: { select: { tag: { select: { id: true, name: true, slug: true } } } },
         },
       });
+
+      if (!post) return null;
+
+      // Rehydrate the date fields — see `toDate` for why this is necessary.
+      return withDateFields(post, "publishedAt", "createdAt", "updatedAt");
     } catch (error) {
       logDatabaseUnavailable("blog post detail", error);
       return null;

@@ -5,6 +5,7 @@ import {
   formatDateRange,
   formatFullDate,
   formatRelativeTime,
+  toIsoString,
 } from "@/lib/utils/format";
 
 describe("formatDate", () => {
@@ -16,11 +17,23 @@ describe("formatDate", () => {
     expect(formatDate(null)).toBe("");
     expect(formatDate(undefined)).toBe("");
   });
+
+  it("accepts an ISO string, as produced by a warm cache", () => {
+    expect(formatDate("2026-03-15T00:00:00.000Z")).toBe("Mar 2026");
+  });
+
+  it("returns an empty string for an unparseable value", () => {
+    expect(formatDate("not-a-date")).toBe("");
+  });
 });
 
 describe("formatFullDate", () => {
   it("formats a date as 'D Month YYYY'", () => {
     expect(formatFullDate(new Date("2026-03-15T00:00:00Z"))).toBe("15 March 2026");
+  });
+
+  it("accepts an ISO string", () => {
+    expect(formatFullDate("2026-03-15T00:00:00.000Z")).toBe("15 March 2026");
   });
 });
 
@@ -49,6 +62,33 @@ describe("formatDateRange", () => {
 
   it("returns an empty string when both dates are missing", () => {
     expect(formatDateRange(null, null, false)).toBe("");
+  });
+
+  it("accepts ISO strings on both ends", () => {
+    expect(
+      formatDateRange("2024-01-01T00:00:00.000Z", "2025-06-01T00:00:00.000Z", false),
+    ).toBe("Jan 2024 — Jun 2025");
+  });
+});
+
+describe("toIsoString", () => {
+  it("converts a Date to an ISO string", () => {
+    expect(toIsoString(new Date("2026-03-15T00:00:00Z"))).toBe(
+      "2026-03-15T00:00:00.000Z",
+    );
+  });
+
+  it("passes an ISO string through unchanged", () => {
+    expect(toIsoString("2026-03-15T00:00:00.000Z")).toBe("2026-03-15T00:00:00.000Z");
+  });
+
+  it("returns null for missing values", () => {
+    expect(toIsoString(null)).toBeNull();
+    expect(toIsoString(undefined)).toBeNull();
+  });
+
+  it("returns null for an unparseable value", () => {
+    expect(toIsoString("not-a-date")).toBeNull();
   });
 });
 

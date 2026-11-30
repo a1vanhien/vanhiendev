@@ -17,22 +17,45 @@ const FULL_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+/**
+ * A date value that may come from the database or from the cache layer.
+ *
+ * `unstable_cache` JSON-serialises its result, so a `Date` arrives as an
+ * ISO string on a cache hit but as a real `Date` on a cache miss. Every
+ * formatter therefore accepts both.
+ */
+export type DateInput = Date | string | null | undefined;
+
+/**
+ * Normalise a date input into a `Date`.
+ *
+ * @returns A `Date`, or `null` when the value is missing or unparseable.
+ */
+function toDate(value: DateInput): Date | null {
+  if (value === null || value === undefined) return null;
+
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** e.g. "Mar 2026". */
-export function formatDate(date: Date | null | undefined): string {
-  if (!date) return "";
-  return MONTH_YEAR_FORMAT.format(date);
+export function formatDate(date: DateInput): string {
+  const value = toDate(date);
+  if (!value) return "";
+  return MONTH_YEAR_FORMAT.format(value);
 }
 
 /** e.g. "15 March 2026". */
-export function formatFullDate(date: Date | null | undefined): string {
-  if (!date) return "";
-  return FULL_DATE_FORMAT.format(date);
+export function formatFullDate(date: DateInput): string {
+  const value = toDate(date);
+  if (!value) return "";
+  return FULL_DATE_FORMAT.format(value);
 }
 
 /** e.g. "Mar 2026 — Present". */
 export function formatDateRange(
-  start: Date | null | undefined,
-  end: Date | null | undefined,
+  start: DateInput,
+  end: DateInput,
   isCurrent = false,
 ): string {
   const from = formatDate(start);
@@ -42,11 +65,22 @@ export function formatDateRange(
   return from || to || "";
 }
 
-/** e.g. "3 days ago". */
-export function formatRelativeTime(date: Date | null | undefined): string {
-  if (!date) return "";
+/**
+ * Convert a date value to an ISO 8601 string.
+ *
+ * @returns The ISO string, or `null` when the value is missing or unparseable.
+ */
+export function toIsoString(date: DateInput): string | null {
+  const value = toDate(date);
+  return value ? value.toISOString() : null;
+}
 
-  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+/** e.g. "3 days ago". */
+export function formatRelativeTime(date: DateInput): string {
+  const value = toDate(date);
+  if (!value) return "";
+
+  const seconds = Math.floor((Date.now() - value.getTime()) / 1000);
   const units: [Intl.RelativeTimeFormatUnit, number][] = [
     ["year", 60 * 60 * 24 * 365],
     ["month", 60 * 60 * 24 * 30],

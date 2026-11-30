@@ -9,8 +9,13 @@
 //
 // Docs: https://www.prisma.io/docs/orm/prisma-schema/overview/generators
 
-import "dotenv/config";
 import { defineConfig } from "prisma/config";
+import { loadEnvironment } from "./scripts/load-env";
+
+// Prisma 7 does not auto-load env vars, and `dotenv/config` only reads `.env`.
+// The shared loader applies the same precedence as Next.js
+// (`.env.example` → `.env` → `.env.local`, real env vars always win).
+loadEnvironment();
 
 // A fallback placeholder is used instead of `env("DATABASE_URL")` so that
 // database-independent commands (`prisma generate`, `prisma format`) still work

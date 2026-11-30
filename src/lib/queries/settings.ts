@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logDatabaseUnavailable } from "@/lib/queries/helpers";
+import { withDateFields } from "@/lib/utils/date";
 import type { SiteSettings } from "@/generated/prisma/client";
 
 export const SITE_SETTINGS_TAG = "settings";
@@ -19,7 +20,11 @@ export const SITE_SETTINGS_TAG = "settings";
 export const getSiteSettings = unstable_cache(
   async (): Promise<SiteSettings | null> => {
     try {
-      return await prisma.siteSettings.findUnique({ where: { id: "default" } });
+      const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
+      if (!settings) return null;
+
+      // Rehydrate the date fields — see `toDate` for why this is necessary.
+      return withDateFields(settings, "createdAt", "updatedAt");
     } catch (error) {
       logDatabaseUnavailable("site settings", error);
       return null;

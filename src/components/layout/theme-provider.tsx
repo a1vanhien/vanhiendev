@@ -17,6 +17,18 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+/**
+ * The theme applied to the document.
+ *
+ * The blocking bootstrap script in the root layout has already set
+ * `data-theme` on <html> before the first paint, so this reads the DOM
+ * directly — the server HTML and the first client render therefore agree.
+ */
+function readAppliedTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "dark";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
 function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -39,8 +51,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "dark";
-    const applied = document.documentElement.dataset.theme;
-    return applied === "light" ? "light" : "dark";
+    return readAppliedTheme();
   });
 
   // Enable colour transitions only after hydration, so the first paint never

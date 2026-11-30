@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { PostListItem } from "@/lib/queries/blog";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, toIsoString } from "@/lib/utils/format";
 
 export interface PostCardProps {
   post: PostListItem;
@@ -46,7 +46,7 @@ export function PostCard({ post }: PostCardProps) {
             {post.publishedAt ? (
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5" aria-hidden="true" />
-                <time dateTime={post.publishedAt.toISOString()}>
+                <time dateTime={toIsoString(post.publishedAt) ?? undefined}>
                   {formatDate(post.publishedAt)}
                 </time>
               </span>

@@ -23,6 +23,8 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
     "db:setup": "prisma migrate deploy && prisma generate && prisma db seed",
+    "db:server": "tsx scripts/dev-postgres.ts",
+    "db:server:reset": "tsx scripts/dev-postgres.ts --reset",
     "verify:env": "tsx scripts/verify-env.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -33,6 +35,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",
