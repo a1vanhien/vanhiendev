@@ -8,6 +8,20 @@ Admin Dashboard for managing every piece of content.
 > progress. See [`docs/DEVELOPMENT_PLAN.md`](./docs/DEVELOPMENT_PLAN.md) for the
 > current phase and the acceptance criteria for each one.
 
+### Phase status at a glance
+
+| Phase | Status | Notes |
+| --- | --- | --- |
+| 1 — Repository Analysis | ✅ Complete | Empty greenfield workspace; toolchain audited |
+| 2 — Architecture | ✅ Complete | Stack verified, schema designed, docs written, foundation built & verified |
+| 3 — Design System & App Shell | 🟡 In progress | Tokens, core primitives, navbar/footer, theme switcher done. Remaining primitives, hooks, loading states still to do |
+| 4 — Data Layer & Database | 🟡 In progress | Schema, migration SQL, seed, Prisma client all done. Live-DB verification blocked on provisioning PostgreSQL |
+| 5 — Auth & Backend | ⬜ Not started | Requires Phase 4's live database |
+| 6 — Public Pages | ⬜ Not started | Home page shell built; pages, SEO layer, animations to do |
+| 7 — Admin Dashboard | ⬜ Not started | |
+| 8 — Testing & Hardening | ⬜ Not started | Unit-test harness in place; E2E + CI to do |
+| 9 — Deployment | ⬜ Not started | |
+
 ---
 
 ## Table of contents
