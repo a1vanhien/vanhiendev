@@ -4,9 +4,11 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Container } from "@/components/layout/container";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils/cn";
+import type { Locale } from "@/config/i18n";
 
 export interface NavLink {
   label: string;
@@ -16,11 +18,22 @@ export interface NavLink {
 export interface NavbarProps {
   links: readonly NavLink[];
   siteName: string;
+  /** The active locale, used by the language switcher. */
+  locale: Locale;
   /** Rendered on the right, before the theme toggle (e.g. a CTA). */
   actions?: React.ReactNode;
+  /** Accessible labels for the chrome, already translated. */
+  labels?: {
+    nav?: string;
+    openMenu?: string;
+    closeMenu?: string;
+    changeLanguage?: string;
+    switchToLightTheme?: string;
+    switchToDarkTheme?: string;
+  };
 }
 
-export function Navbar({ links, siteName, actions }: NavbarProps) {
+export function Navbar({ links, siteName, locale, actions, labels }: NavbarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -58,9 +71,9 @@ export function Navbar({ links, siteName, actions }: NavbarProps) {
       )}
     >
       <Container size="lg">
-        <nav className="flex h-16 items-center justify-between gap-4" aria-label="Main">
+        <nav className="flex h-16 items-center justify-between gap-4" aria-label={labels?.nav ?? "Main"}>
           <Link
-            href="/"
+            href={`/${locale}`}
             className="rounded font-semibold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {siteName}
@@ -76,9 +89,7 @@ export function Navbar({ links, siteName, actions }: NavbarProps) {
                   className={cn(
                     "relative rounded-pill px-3 py-2 text-sm transition-colors",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                    isActive(link.href)
-                      ? "text-fg"
-                      : "text-fg-muted hover:text-fg",
+                    isActive(link.href) ? "text-fg" : "text-fg-muted hover:text-fg",
                   )}
                 >
                   {link.label}
@@ -92,7 +103,11 @@ export function Navbar({ links, siteName, actions }: NavbarProps) {
 
           <div className="flex items-center gap-2">
             {actions}
-            <ThemeToggle />
+            <LanguageSwitcher locale={locale} label={labels?.changeLanguage} />
+            <ThemeToggle
+              lightLabel={labels?.switchToLightTheme}
+              darkLabel={labels?.switchToDarkTheme}
+            />
 
             <button
               type="button"
@@ -100,7 +115,7 @@ export function Navbar({ links, siteName, actions }: NavbarProps) {
               className="inline-flex size-9 items-center justify-center rounded-pill border border-border bg-surface text-fg md:hidden"
               aria-expanded={isOpen}
               aria-controls="mobile-nav"
-              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-label={isOpen ? (labels?.closeMenu ?? "Close menu") : (labels?.openMenu ?? "Open menu")}
             >
               {isOpen ? (
                 <X className="size-4" aria-hidden="true" />
@@ -114,11 +129,7 @@ export function Navbar({ links, siteName, actions }: NavbarProps) {
 
       {/* Mobile drawer */}
       {isOpen ? (
-        <div
-          id="mobile-nav"
-          key={drawerKey}
-          className="border-t border-border bg-bg md:hidden"
-        >
+        <div id="mobile-nav" key={drawerKey} className="border-t border-border bg-bg md:hidden">
           <Container size="lg">
             <ul className="flex flex-col py-4">
               {links.map((link) => (

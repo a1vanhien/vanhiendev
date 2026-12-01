@@ -64,13 +64,16 @@
    state, so the server-rendered HTML and the first client render are
    identical. This avoids a hydration mismatch for every visitor whose stored
    or OS theme is light.
+
+   In light mode the button offers "switch to dark" (Moon icon); in dark mode
+   it offers "switch to light" (Sun icon).
    -------------------------------------------------------------------------- */
 .theme-toggle-icon {
   display: none;
 }
 
-:root[data-theme="light"] .theme-toggle-icon--sun,
-:root[data-theme="dark"] .theme-toggle-icon--moon {
+:root[data-theme="light"] .theme-toggle-icon--moon,
+:root[data-theme="dark"] .theme-toggle-icon--sun {
   display: inline-flex;
 }
 

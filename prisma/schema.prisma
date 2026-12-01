@@ -58,6 +58,9 @@ model Session {
   userAgent String?
   userId    String
 
+  /// Set by the better-auth `admin` plugin when an admin impersonates a user.
+  impersonatedBy String?
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("session")

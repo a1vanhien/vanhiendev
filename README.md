@@ -14,13 +14,13 @@ Admin Dashboard for managing every piece of content.
 | --- | --- | --- |
 | 1 — Repository Analysis | ✅ Complete | Empty greenfield workspace; toolchain audited |
 | 2 — Architecture | ✅ Complete | Stack verified, schema designed, docs written, foundation built & verified |
-| 3 — Design System & App Shell | 🟡 In progress | Tokens, core primitives, navbar/footer, theme switcher done. Remaining primitives, hooks, loading states still to do |
-| 4 — Data Layer & Database | ✅ Complete | Schema, migration SQL, seed, Prisma client all done and **verified against a live database** (PGlite) |
-| 5 — Auth & Backend | 🟡 In progress | Prisma adapter + schema ready; better-auth wiring and Server Actions to do |
-| 6 — Public Pages | ⬜ Not started | Home page shell built; pages, SEO layer, animations to do |
-| 7 — Admin Dashboard | ⬜ Not started | |
-| 8 — Testing & Hardening | ⬜ Not started | Unit-test harness in place; E2E + CI to do |
-| 9 — Deployment | ⬜ Not started | |
+| 3 — Design System & App Shell | ✅ Complete | Tokens, primitives, navbar/footer, theme switcher, i18n switcher all done |
+| 4 — Data Layer & Database | ✅ Complete | Schema, migrations, seed, Prisma client — verified against a live database |
+| 5 — Auth & Backend | ✅ Complete | better-auth (Prisma adapter + admin plugin), three-tier gate, Server Actions |
+| 6 — Public Pages | ✅ Complete | Home, about, projects, experience, blog, contact — bilingual (EN/VI) |
+| 7 — Admin Dashboard | ✅ Complete | Dashboard, projects, blog, skills, experience, profile, settings, messages |
+| 8 — Testing & Hardening | 🟡 In progress | Vitest harness in place; full E2E suite still to do |
+| 9 — Deployment | ✅ Complete | **Live at `https://vanhiendev.ap.vn`** — see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) |
 
 ---
 
@@ -200,8 +200,9 @@ src/
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the dev server (Turbopack) |
-| `npm run build` | Production build (`output: standalone`) |
-| `npm run start` | Run the standalone production server |
+| `npm run build` | Production build (`output: standalone`) + copy the static assets into the bundle |
+| `npm run start` | Run the standalone production server (expects the env vars in the process environment) |
+| `npm run preview` | Run the built standalone server locally with `.env.local` loaded — a deployment smoke test |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` / `lint:fix` | ESLint (flat config) |
 | `npm run format` / `format:check` | Prettier |
@@ -257,9 +258,51 @@ Phase 7).
 
 ## Deployment
 
-Production targets a single Ubuntu VPS with Nginx and systemd, using the Next.js
-standalone output. Full runbook: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)
-(coming with Phase 9).
+**The site is live at <https://vanhiendev.ap.vn>.**
+
+| | |
+| --- | --- |
+| Public site | `https://vanhiendev.ap.vn/en` · `https://vanhiendev.ap.vn/vi` |
+| Admin dashboard | `https://vanhiendev.ap.vn/login` → `https://vanhiendev.ap.vn/admin` |
+| Server | `125.212.251.93` — Debian 10, 2 vCPU / 2 GB RAM |
+| App | Next.js standalone on `127.0.0.1:3001`, managed by systemd (`portfolio.service`) |
+| Proxy | nginx on :80/:443, TLS via acme.sh + ZeroSSL |
+| Database | PostgreSQL 16 in Docker (`portfolio_postgres`), loopback-only on `:5433` |
+
+> **Build on this server must use `next build --webpack`.** Debian 10 ships
+> glibc 2.28; Next.js 16's Turbopack native binding needs glibc ≥ 2.29.
+
+> **The standalone output does not include `.next/static` or `public/`.**
+> `npm run build` copies both into `.next/standalone/`. Without that step the
+> deployed site loads no JavaScript and the contact form silently does
+> nothing.
+
+The full runbook — host preparation, the systemd unit, the nginx vhost, the
+certificate, backups and the update procedure — is in
+[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+
+### Internationalisation
+
+The site is bilingual. Every public route lives under a locale segment:
+
+| URL | Language |
+| --- | --- |
+| `/en`, `/en/about`, `/en/projects`, … | English |
+| `/vi`, `/vi/about`, `/vi/projects`, … | Vietnamese |
+
+`src/proxy.ts` redirects any unprefixed path to `/{locale}`, choosing the
+locale from the `NEXT_LOCALE` cookie and falling back to the
+`Accept-Language` header. The switcher in the navbar and the footer keeps the
+current sub-path when switching and remembers the choice in the cookie.
+
+> **Deployment note** — `next build` renders every locale at build time, so the
+> database must be reachable while building. A build against an unreachable
+> database fails loudly instead of silently prerendering 404 pages.
+>
+> The standalone output does **not** include `.next/static` or `public/`;
+> `npm run build` copies both into `.next/standalone/`. Without that step the
+> deployed site loads no JavaScript and the contact form silently does
+> nothing.
 
 ---
 
@@ -269,7 +312,7 @@ standalone output. Full runbook: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Stack, rendering strategy, data model, auth model, design system, security model, SEO/performance, ADRs, risk register |
 | [`docs/DEVELOPMENT_PLAN.md`](./docs/DEVELOPMENT_PLAN.md) | Phased plan with acceptance criteria and the phase status |
-| `docs/DEPLOYMENT.md` | VPS, Nginx, HTTPS runbook (Phase 9) |
+| `docs/DEPLOYMENT.md` | VPS, Nginx, HTTPS, systemd and backup runbook |
 | `docs/BACKUP_RESTORE.md` | Backup & restore procedures (Phase 9) |
 | `docs/CONTENT_GUIDE.md` | How to replace placeholder content (Phase 7) |
 

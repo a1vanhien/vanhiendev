@@ -1,13 +1,16 @@
 import { Briefcase } from "lucide-react";
+import type { Locale } from "@/config/i18n";
 import type { Experience } from "@/generated/prisma/client";
 import { formatDateRange } from "@/lib/utils/format";
 
 export interface ExperienceTimelineProps {
   experiences: Experience[];
+  /** The active locale, used for the date range. */
+  locale?: Locale;
 }
 
 /** Vertical timeline of employment history. */
-export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
+export function ExperienceTimeline({ experiences, locale = "en" }: ExperienceTimelineProps) {
   if (experiences.length === 0) return null;
 
   return (
@@ -28,7 +31,12 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
             </div>
 
             <p className="text-sm text-fg-subtle">
-              {formatDateRange(experience.startDate, experience.endDate, experience.isCurrent)}
+              {formatDateRange(
+                experience.startDate,
+                experience.endDate,
+                experience.isCurrent,
+                locale,
+              )}
               {experience.location ? ` · ${experience.location}` : ""}
             </p>
 

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
@@ -11,19 +12,50 @@ import { ProjectCard } from "@/components/projects/project-card";
 import { PostCard } from "@/components/blog/post-card";
 import { SkillGroup } from "@/components/skills/skill-group";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getProfile } from "@/lib/queries/profile";
 import { getFeaturedProjects } from "@/lib/queries/projects";
 import { getLatestPosts } from "@/lib/queries/blog";
 import { getSkills, getExperiences } from "@/lib/queries/experience";
+import { buildOpenGraph } from "@/lib/seo/metadata";
+
+/**
+ * Metadata for the home page.
+ *
+ * The root layout already sets the canonical URL for `/{locale}`, but the
+ * home page needs its own description and Open Graph URL per language.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary();
+  const locale = dict.locale;
+
+  return {
+    description: dict.meta.siteDescription,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: "/en", vi: "/vi" },
+    },
+    openGraph: buildOpenGraph({
+      locale: dict.locale,
+      path: `/${dict.locale}`,
+      title: "Developer Portfolio",
+      description: dict.meta.siteDescription,
+    }),
+  };
+}
 
 export default async function HomePage() {
-  const [profile, projects, posts, skills, experiences] = await Promise.all([
+  const [dict, profile, projects, posts, skills, experiences] = await Promise.all([
+    getDictionary(),
     getProfile(),
     getFeaturedProjects(3),
     getLatestPosts(3),
     getSkills(),
     getExperiences(),
   ]);
+
+  const locale = dict.locale;
+  const basePath = `/${locale}`;
 
   return (
     <>
@@ -43,28 +75,27 @@ export default async function HomePage() {
                 {profile?.availableForWork ? (
                   <Badge variant="accent" className="w-fit">
                     <span className="mr-1.5 inline-block size-1.5 rounded-full bg-accent" />
-                    Available for work
+                    {dict.home.availableForWork}
                   </Badge>
                 ) : null}
 
                 <div className="flex flex-col gap-4">
                   <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                    {profile?.fullName ?? "[Your Name]"}
+                    {profile?.fullName ?? dict.home.profileNameFallback}
                   </h1>
                   <p className="text-xl text-fg-muted sm:text-2xl">
-                    {profile?.title ?? "Software Developer"}
+                    {profile?.title ?? dict.home.profileTitleFallback}
                   </p>
                 </div>
 
                 <p className="max-w-xl text-lg text-fg-muted">
-                  {profile?.shortBio ??
-                    "Placeholder introduction. Replace this with a short description of who you are and what you build."}
+                  {profile?.shortBio ?? dict.home.profileBioFallback}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Button size="lg" asChild>
-                    <Link href="/projects">
-                      View Projects
+                    <Link href={`${basePath}/projects`}>
+                      {dict.home.viewProjects}
                       <ArrowRight
                         className="size-4 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -73,7 +104,7 @@ export default async function HomePage() {
                   </Button>
 
                   <Button size="lg" variant="secondary" asChild>
-                    <Link href="/contact">Contact Me</Link>
+                    <Link href={`${basePath}/contact`}>{dict.home.contactMe}</Link>
                   </Button>
                 </div>
 
@@ -145,21 +176,21 @@ export default async function HomePage() {
         <Container size="lg">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal>
-              <SectionHeading eyebrow="About" title="A bit about me" />
+              <SectionHeading
+                eyebrow={dict.home.aboutEyebrow}
+                title={dict.home.aboutTitle}
+              />
             </Reveal>
 
             <Reveal delay={0.1}>
               <div className="flex flex-col gap-5 text-fg-muted">
-                <p>
-                  {profile?.bio ??
-                    "Placeholder biography. Replace this with the long-form story of your background, your focus areas and how you work."}
-                </p>
+                <p>{profile?.bio ?? dict.home.profileBioLongFallback}</p>
                 <div>
                   <Link
-                    href="/about"
+                    href={`${basePath}/about`}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent-hover"
                   >
-                    Read the full story
+                    {dict.home.aboutCta}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </div>
@@ -177,14 +208,14 @@ export default async function HomePage() {
           <Container size="lg">
             <Reveal>
               <SectionHeading
-                eyebrow="Skills"
-                title="Technologies I work with"
-                description="The tools and frameworks I reach for most often."
+                eyebrow={dict.home.skillsEyebrow}
+                title={dict.home.skillsTitle}
+                description={dict.home.skillsDescription}
               />
             </Reveal>
 
             <div className="mt-10">
-              <SkillGroup skills={skills} />
+              <SkillGroup skills={skills} categoryLabels={dict.skills} />
             </div>
           </Container>
         </section>
@@ -198,17 +229,17 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal>
               <SectionHeading
-                eyebrow="Projects"
-                title="Featured work"
-                description="A selection of projects that show how I approach problems."
+                eyebrow={dict.home.projectsEyebrow}
+                title={dict.home.projectsTitle}
+                description={dict.home.projectsDescription}
               />
             </Reveal>
 
             <Link
-              href="/projects"
+              href={`${basePath}/projects`}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent-hover"
             >
-              View all projects
+              {dict.home.projectsCta}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -216,7 +247,11 @@ export default async function HomePage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => (
               <Reveal key={project.id} delay={index * 0.08}>
-                <ProjectCard project={project} />
+                <ProjectCard
+                  project={project}
+                  basePath={basePath}
+                  labels={{ source: dict.common.source, liveDemo: dict.common.liveDemo }}
+                />
               </Reveal>
             ))}
           </div>
@@ -230,11 +265,14 @@ export default async function HomePage() {
         <section id="experience" className="border-y border-border bg-surface/40 py-20">
           <Container size="lg">
             <Reveal>
-              <SectionHeading eyebrow="Experience" title="Where I have worked" />
+              <SectionHeading
+                eyebrow={dict.home.experienceEyebrow}
+                title={dict.home.experienceTitle}
+              />
             </Reveal>
 
             <div className="mt-10">
-              <ExperienceTimeline experiences={experiences} />
+              <ExperienceTimeline experiences={experiences} locale={locale} />
             </div>
           </Container>
         </section>
@@ -249,17 +287,17 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <Reveal>
                 <SectionHeading
-                  eyebrow="Writing"
-                  title="Latest from the blog"
-                  description="Notes on engineering, architecture and the tools in between."
+                  eyebrow={dict.home.blogEyebrow}
+                  title={dict.home.blogTitle}
+                  description={dict.home.blogDescription}
                 />
               </Reveal>
 
               <Link
-                href="/blog"
+                href={`${basePath}/blog`}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent-hover"
               >
-                All articles
+                {dict.home.blogCta}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
@@ -267,7 +305,12 @@ export default async function HomePage() {
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post, index) => (
                 <Reveal key={post.id} delay={index * 0.08}>
-                  <PostCard post={post} />
+                  <PostCard
+                    post={post}
+                    locale={locale}
+                    basePath={basePath}
+                    minReadLabel={dict.common.minRead}
+                  />
                 </Reveal>
               ))}
             </div>
@@ -283,14 +326,11 @@ export default async function HomePage() {
           <Reveal>
             <div className="flex flex-col items-center gap-6 rounded-card border border-border bg-surface p-10 text-center">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Have a project in mind?
+                {dict.home.ctaTitle}
               </h2>
-              <p className="max-w-xl text-fg-muted">
-                I am always happy to talk about new work, interesting problems and
-                collaborations. Get in touch and I will get back to you.
-              </p>
+              <p className="max-w-xl text-fg-muted">{dict.home.ctaDescription}</p>
               <Button size="lg" asChild>
-                <Link href="/contact">Get in touch</Link>
+                <Link href={`${basePath}/contact`}>{dict.home.ctaButton}</Link>
               </Button>
             </div>
           </Reveal>

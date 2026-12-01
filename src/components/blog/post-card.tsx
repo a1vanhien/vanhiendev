@@ -3,18 +3,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import type { Locale } from "@/config/i18n";
 import type { PostListItem } from "@/lib/queries/blog";
 import { formatDate, toIsoString } from "@/lib/utils/format";
 
 export interface PostCardProps {
   post: PostListItem;
+  /** The active locale, used for the date and the reading-time label. */
+  locale?: Locale;
+  /** The locale prefix for links, e.g. "/en". */
+  basePath?: string;
+  /** Translated label for the reading time, e.g. "min read". */
+  minReadLabel?: string;
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({
+  post,
+  locale = "en",
+  basePath = "/en",
+  minReadLabel = "min read",
+}: PostCardProps) {
   return (
     <Card interactive className="group flex h-full flex-col overflow-hidden">
       <Link
-        href={`/blog/${post.slug}`}
+        href={`${basePath}/blog/${post.slug}`}
         className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {post.coverImageUrl ? (
@@ -47,13 +59,13 @@ export function PostCard({ post }: PostCardProps) {
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5" aria-hidden="true" />
                 <time dateTime={toIsoString(post.publishedAt) ?? undefined}>
-                  {formatDate(post.publishedAt)}
+                  {formatDate(post.publishedAt, locale)}
                 </time>
               </span>
             ) : null}
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
-              {post.readingTimeMinutes} min read
+              {post.readingTimeMinutes} {minReadLabel}
             </span>
           </div>
         </div>

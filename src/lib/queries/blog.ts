@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import { logDatabaseUnavailable } from "@/lib/queries/helpers";
+import { logDatabaseUnavailable, throwIfDatabaseUnavailable } from "@/lib/queries/helpers";
 import { toDate, withDateFields } from "@/lib/utils/date";
 
 export const BLOG_TAG = "blog";
@@ -113,6 +113,10 @@ export const getPostBySlug = unstable_cache(
       // Rehydrate the date fields — see `toDate` for why this is necessary.
       return withDateFields(post, "publishedAt", "createdAt", "updatedAt");
     } catch (error) {
+      // A connectivity failure must NOT be reported as "not found": during
+      // `next build` that would bake a permanent 404 page for a route that
+      // actually exists.
+      throwIfDatabaseUnavailable("blog post detail", error);
       logDatabaseUnavailable("blog post detail", error);
       return null;
     }

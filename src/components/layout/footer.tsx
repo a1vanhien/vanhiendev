@@ -7,9 +7,14 @@ export interface FooterProps {
   links: readonly { label: string; href: string }[];
   socials: readonly SocialLink[];
   copyright?: string;
+  /** Translated chrome strings. */
+  labels?: {
+    tagline?: string;
+    label?: string;
+  };
 }
 
-export function Footer({ siteName, links, socials, copyright }: FooterProps) {
+export function Footer({ siteName, links, socials, copyright, labels }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -19,12 +24,12 @@ export function Footer({ siteName, links, socials, copyright }: FooterProps) {
           <div className="flex flex-col gap-3">
             <p className="font-semibold tracking-tight">{siteName}</p>
             <p className="max-w-sm text-sm text-fg-muted">
-              Designed and built with Next.js, TypeScript and Tailwind CSS.
+              {labels?.tagline ?? "Designed and built with Next.js, TypeScript and Tailwind CSS."}
             </p>
             <SocialLinks links={socials} size="sm" />
           </div>
 
-          <nav aria-label="Footer">
+          <nav aria-label={labels?.label ?? "Footer"}>
             <ul className="grid grid-cols-2 gap-x-12 gap-y-2">
               {links.map((link) => (
                 <li key={link.href}>

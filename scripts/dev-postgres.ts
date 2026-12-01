@@ -62,7 +62,11 @@ async function main(): Promise<void> {
     db,
     port,
     host,
-    maxConnections: 10,
+    // `next build` prerenders pages with several workers in parallel, and each
+    // worker opens its own connection pool. A small limit here makes the build
+    // fail intermittently with "Server has closed the connection", which used
+    // to bake bogus 404 pages into the build output.
+    maxConnections: 50,
     debug: false,
   });
 

@@ -8,13 +8,27 @@ import type { ProjectListItem } from "@/lib/queries/projects";
 
 export interface ProjectCardProps {
   project: ProjectListItem;
+  /** The locale prefix for links, e.g. "/en". */
+  basePath?: string;
+  /** Translated labels for the footer links. */
+  labels?: {
+    source?: string;
+    liveDemo?: string;
+  };
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  basePath = "/en",
+  labels,
+}: ProjectCardProps) {
+  const sourceLabel = labels?.source ?? "Source";
+  const demoLabel = labels?.liveDemo ?? "Live demo";
+
   return (
     <Card interactive className="group flex h-full flex-col overflow-hidden">
       <Link
-        href={`/projects/${project.slug}`}
+        href={`${basePath}/projects/${project.slug}`}
         className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-raised">
@@ -73,7 +87,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             className="inline-flex items-center gap-1.5 text-xs text-fg-muted transition-colors hover:text-fg"
           >
             <GithubIcon className="size-3.5" />
-            Source
+            {sourceLabel}
           </a>
           {project.liveUrl ? (
             <a
@@ -82,7 +96,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs text-fg-muted transition-colors hover:text-fg"
             >
-              Live demo
+              {demoLabel}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           ) : null}

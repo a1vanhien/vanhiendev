@@ -6,6 +6,8 @@ export interface ErrorStateProps {
   description?: string;
   /** Retry callback. When omitted, no retry button is rendered. */
   onRetry?: () => void;
+  /** Label of the retry button. */
+  retryLabel?: string;
   className?: string;
   children?: ReactNode;
 }
@@ -14,6 +16,7 @@ export function ErrorState({
   title = "Something went wrong",
   description = "An unexpected error occurred. Please try again.",
   onRetry,
+  retryLabel = "Try again",
   className,
   children,
 }: ErrorStateProps) {
@@ -37,7 +40,7 @@ export function ErrorState({
           onClick={onRetry}
           className="mt-2 rounded-pill border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-raised"
         >
-          Try again
+          {retryLabel}
         </button>
       ) : null}
     </div>

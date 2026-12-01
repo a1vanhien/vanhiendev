@@ -5,6 +5,13 @@ export interface SectionHeadingProps {
   title: string;
   description?: string;
   align?: "left" | "center";
+  /**
+   * The heading level.
+   *
+   * Use `"1"` for the main heading of a page (so the page has exactly one
+   * `<h1>`) and `"2"` for a section within the home page.
+   */
+  level?: 1 | 2 | 3;
   className?: string;
 }
 
@@ -13,8 +20,11 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  level = 2,
   className,
 }: SectionHeadingProps) {
+  const Heading = `h${level}` as "h1" | "h2" | "h3";
+
   return (
     <div
       className={cn(
@@ -28,7 +38,16 @@ export function SectionHeading({
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
+      <Heading
+        className={cn(
+          "font-bold tracking-tight",
+          level === 1 && "text-3xl sm:text-4xl",
+          level === 2 && "text-2xl sm:text-3xl",
+          level === 3 && "text-xl",
+        )}
+      >
+        {title}
+      </Heading>
       {description ? (
         <p className={cn("max-w-2xl text-fg-muted", align === "center" && "mx-auto")}>
           {description}

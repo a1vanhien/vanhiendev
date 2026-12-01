@@ -5,6 +5,10 @@ import { useTheme } from "@/components/layout/theme-provider";
 import { cn } from "@/lib/utils/cn";
 
 export interface ThemeToggleProps {
+  /** Accessible label for the action that switches to the light theme. */
+  lightLabel?: string;
+  /** Accessible label for the action that switches to the dark theme. */
+  darkLabel?: string;
   className?: string;
 }
 
@@ -22,7 +26,11 @@ export interface ThemeToggleProps {
  * "light" — producing a hydration mismatch on every page load for visitors
  * whose stored or OS theme is light.
  */
-export function ThemeToggle({ className }: ThemeToggleProps) {
+export function ThemeToggle({
+  lightLabel = "Switch to light theme",
+  darkLabel = "Switch to dark theme",
+  className,
+}: ThemeToggleProps) {
   const { toggleTheme } = useTheme();
 
   return (
@@ -42,9 +50,10 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       <Moon className="theme-toggle-icon theme-toggle-icon--moon size-4" aria-hidden="true" />
 
       {/* The accessible name is likewise swapped by CSS, so the server and
-          client markup stay identical. */}
-      <span className="sr-only theme-toggle-icon--sun">Switch to light theme</span>
-      <span className="sr-only theme-toggle-icon--moon">Switch to dark theme</span>
+          client markup stay identical. Only the active label is rendered in
+          the accessibility tree — the other is `display: none`. */}
+      <span className="sr-only theme-toggle-icon theme-toggle-icon--sun">{lightLabel}</span>
+      <span className="sr-only theme-toggle-icon theme-toggle-icon--moon">{darkLabel}</span>
     </button>
   );
 }
