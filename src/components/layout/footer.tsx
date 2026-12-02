@@ -11,11 +11,26 @@ export interface FooterProps {
   labels?: {
     tagline?: string;
     label?: string;
+    /** The copyright template — `{year}` and `{siteName}` are replaced. */
+    copyright?: string;
   };
 }
 
+/**
+ * The site footer.
+ *
+ * The copyright line comes from the dictionary, so it is translated — the
+ * `{year}` and `{siteName}` placeholders are replaced with the real values.
+ */
 export function Footer({ siteName, links, socials, copyright, labels }: FooterProps) {
   const year = new Date().getFullYear();
+
+  const copyrightText =
+    copyright ??
+    (labels?.copyright ?? "© {year} {siteName}. All rights reserved.").replace(
+      /\{year\}/g,
+      String(year),
+    ).replace(/\{siteName\}/g, siteName);
 
   return (
     <footer className="mt-24 border-t border-border bg-surface/40">
@@ -46,9 +61,7 @@ export function Footer({ siteName, links, socials, copyright, labels }: FooterPr
         </div>
 
         <div className="border-t border-border py-6">
-          <p className="text-xs text-fg-subtle">
-            {copyright ?? `© ${year} ${siteName}. All rights reserved.`}
-          </p>
+          <p className="text-xs text-fg-subtle">{copyrightText}</p>
         </div>
       </Container>
     </footer>

@@ -1,11 +1,11 @@
 import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/layout/container";
 import { Markdown } from "@/components/blog/markdown";
 import { PostCard } from "@/components/blog/post-card";
+import { UploadAwareImage } from "@/components/shared/upload-aware-image";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getPostBySlug, getPublishedPostSlugs, getPublishedPosts } from "@/lib/queries/blog";
 import { DatabaseUnavailableError } from "@/lib/db/errors";
@@ -134,7 +134,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <section className="py-10">
           <Container size="lg">
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-card border border-border bg-surface-raised">
-              <Image
+              <UploadAwareImage
                 src={post.coverImageUrl}
                 alt={`${post.title} cover`}
                 fill

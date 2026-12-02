@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { lang } from "next/root-params";
 import { defaultLocale, isLocale, localeHtmlLang, locales, type Locale } from "@/config/i18n";
+import { SITE_NAME } from "@/config/site";
 import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
 import { buildOpenGraph } from "@/lib/seo/metadata";
-import { themeScript } from "@/lib/theme-script";
+import { RootHeadContent } from "@/components/layout/root-head";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import "../globals.css";
 
 const inter = Inter({
@@ -58,9 +60,11 @@ export default async function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <RootHeadContent />
       </head>
-      <body className="min-h-dvh bg-bg text-fg antialiased">{children}</body>
+      <body className="min-h-dvh bg-bg text-fg antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }
@@ -78,7 +82,7 @@ export async function generateMetadata({
   const locale: Locale = isLocale(localeParam) ? localeParam : defaultLocale;
   const dict = getDictionaryFor(locale);
 
-  const title = "Developer Portfolio";
+  const title = SITE_NAME;
   const description = dict.meta.siteDescription;
 
   return {

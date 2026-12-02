@@ -7,12 +7,14 @@ import {
   FileText,
   FolderGit2,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   Settings,
   Sparkles,
   User,
   Wrench,
 } from "lucide-react";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -24,19 +26,39 @@ import { cn } from "@/lib/utils/cn";
 
 export interface AdminNavItem {
   href: string;
-  label: string;
-  icon: "dashboard" | "profile" | "projects" | "blog" | "skills" | "experience" | "messages" | "settings";
+  /** The key of the label in `dict.admin.nav`. */
+  labelKey:
+    | "dashboard"
+    | "profile"
+    | "projects"
+    | "blog"
+    | "skills"
+    | "experience"
+    | "messages"
+    | "settings"
+    | "account";
+  icon:
+    | "dashboard"
+    | "profile"
+    | "projects"
+    | "blog"
+    | "skills"
+    | "experience"
+    | "messages"
+    | "settings"
+    | "account";
 }
 
 export const adminNavItems: AdminNavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard" },
-  { href: "/admin/profile", label: "Profile", icon: "profile" },
-  { href: "/admin/projects", label: "Projects", icon: "projects" },
-  { href: "/admin/blog", label: "Blog", icon: "blog" },
-  { href: "/admin/skills", label: "Skills", icon: "skills" },
-  { href: "/admin/experience", label: "Experience", icon: "experience" },
-  { href: "/admin/messages", label: "Messages", icon: "messages" },
-  { href: "/admin/settings", label: "Settings", icon: "settings" },
+  { href: "/admin", labelKey: "dashboard", icon: "dashboard" },
+  { href: "/admin/profile", labelKey: "profile", icon: "profile" },
+  { href: "/admin/projects", labelKey: "projects", icon: "projects" },
+  { href: "/admin/blog", labelKey: "blog", icon: "blog" },
+  { href: "/admin/skills", labelKey: "skills", icon: "skills" },
+  { href: "/admin/experience", labelKey: "experience", icon: "experience" },
+  { href: "/admin/messages", labelKey: "messages", icon: "messages" },
+  { href: "/admin/settings", labelKey: "settings", icon: "settings" },
+  { href: "/admin/account", labelKey: "account", icon: "account" },
 ];
 
 const ICONS = {
@@ -48,13 +70,15 @@ const ICONS = {
   experience: Briefcase,
   messages: Inbox,
   settings: Settings,
+  account: KeyRound,
 } as const;
 
 export function AdminNav() {
   const pathname = usePathname();
+  const dict = useAdminDictionary();
 
   return (
-    <nav aria-label="Admin sections" className="flex flex-col gap-1">
+    <nav aria-label={dict.nav.label} className="flex flex-col gap-1">
       {adminNavItems.map((item) => {
         const Icon = ICONS[item.icon];
         // `/admin` is only active on an exact match; the others match by prefix.
@@ -71,13 +95,11 @@ export function AdminNav() {
             className={cn(
               "inline-flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              isActive
-                ? "bg-accent-soft text-accent"
-                : "text-fg-muted hover:bg-surface-raised hover:text-fg",
+              isActive ? "bg-accent-soft text-accent" : "text-fg-muted hover:bg-surface-raised hover:text-fg",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
-            {item.label}
+            {dict.nav[item.labelKey]}
           </Link>
         );
       })}
@@ -87,6 +109,8 @@ export function AdminNav() {
 
 /** The admin brand mark. */
 export function AdminBrand({ siteName }: { siteName: string }) {
+  const dict = useAdminDictionary();
+
   return (
     <Link
       href="/admin"
@@ -97,7 +121,7 @@ export function AdminBrand({ siteName }: { siteName: string }) {
       </span>
       <span className="flex flex-col leading-tight">
         <span className="text-sm font-semibold tracking-tight">{siteName}</span>
-        <span className="text-xs text-fg-subtle">Admin</span>
+        <span className="text-xs text-fg-subtle">{dict.brand.label}</span>
       </span>
     </Link>
   );

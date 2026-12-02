@@ -8,6 +8,7 @@ import {
   AdminInput,
   AdminTextarea,
 } from "@/components/admin/admin-fields";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { saveSettings } from "@/lib/actions/admin";
 
 /** The site-settings editor. */
@@ -25,6 +26,8 @@ export function SettingsEditor({
     showCookieBanner: boolean;
   };
 }) {
+  const dict = useAdminDictionary();
+
   const initial = {
     siteName: settings.siteName,
     siteUrl: settings.siteUrl,
@@ -50,56 +53,55 @@ export function SettingsEditor({
           showCookieBanner: values.showCookieBanner === "true",
         })
       }
-      submitLabel="Save settings"
+      submitLabel={dict.settings.submit}
     >
       {({ errors }) => (
         <>
-          <AdminFieldset title="Site">
-            <AdminField label="Site name" name="siteName" error={errors.siteName}>
+          <AdminFieldset title={dict.settings.site}>
+            <AdminField label={dict.settings.siteName} name="siteName" error={errors.siteName}>
               {(props) => <AdminInput {...props} defaultValue={initial.siteName} required />}
             </AdminField>
 
             <AdminField
-              label="Site URL"
+              label={dict.settings.siteUrl}
               name="siteUrl"
               error={errors.siteUrl}
-              hint="Used for metadata, the sitemap and OpenGraph."
+              hint={dict.settings.siteUrlHint}
             >
               {(props) => <AdminInput {...props} type="url" defaultValue={initial.siteUrl} required />}
             </AdminField>
 
-            <AdminField label="Site description" name="siteDescription">
+            <AdminField label={dict.settings.siteDescription} name="siteDescription">
               {(props) => (
                 <AdminTextarea {...props} rows={3} defaultValue={initial.siteDescription} />
               )}
             </AdminField>
           </AdminFieldset>
 
-          <AdminFieldset title="Contact">
-            <AdminField label="Email" name="email" error={errors.email}>
+          <AdminFieldset title={dict.settings.contact}>
+            <AdminField label={dict.settings.email} name="email" error={errors.email}>
               {(props) => <AdminInput {...props} type="email" defaultValue={initial.email} />}
             </AdminField>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label="GitHub URL" name="githubUrl" error={errors.githubUrl}>
+              <AdminField label={dict.settings.githubUrl} name="githubUrl" error={errors.githubUrl}>
                 {(props) => <AdminInput {...props} type="url" defaultValue={initial.githubUrl} />}
               </AdminField>
 
-              <AdminField label="LinkedIn URL" name="linkedinUrl" error={errors.linkedinUrl}>
-                {(props) => <AdminInput {...props} type="url" defaultValue={initial.linkedinUrl} />
-                }
+              <AdminField label={dict.settings.linkedinUrl} name="linkedinUrl" error={errors.linkedinUrl}>
+                {(props) => <AdminInput {...props} type="url" defaultValue={initial.linkedinUrl} />}
               </AdminField>
             </div>
           </AdminFieldset>
 
-          <AdminFieldset title="Features">
+          <AdminFieldset title={dict.settings.features}>
             <AdminCheckbox
-              label="Allow the contact form"
+              label={dict.settings.allowContactForm}
               name="allowContactForm"
               defaultChecked={initial.allowContactForm}
             />
             <AdminCheckbox
-              label="Show the cookie banner"
+              label={dict.settings.showCookieBanner}
               name="showCookieBanner"
               defaultChecked={initial.showCookieBanner}
             />

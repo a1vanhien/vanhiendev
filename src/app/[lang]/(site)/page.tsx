@@ -1,23 +1,22 @@
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Reveal } from "@/components/shared/reveal";
-import { GithubIcon, LinkedinIcon } from "@/components/shared/brand-icons";
+import { Hero } from "@/components/home/hero";
 import { ProjectCard } from "@/components/projects/project-card";
 import { PostCard } from "@/components/blog/post-card";
 import { SkillGroup } from "@/components/skills/skill-group";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getProfile } from "@/lib/queries/profile";
-import { getFeaturedProjects } from "@/lib/queries/projects";
-import { getLatestPosts } from "@/lib/queries/blog";
+import { getFeaturedProjects, getPublishedProjectCount } from "@/lib/queries/projects";
+import { getLatestPosts, getPublishedPostCount } from "@/lib/queries/blog";
 import { getSkills, getExperiences } from "@/lib/queries/experience";
 import { buildOpenGraph } from "@/lib/seo/metadata";
+import { SITE_NAME } from "@/config/site";
 
 /**
  * Metadata for the home page.
@@ -38,136 +37,69 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: buildOpenGraph({
       locale: dict.locale,
       path: `/${dict.locale}`,
-      title: "Developer Portfolio",
+      title: SITE_NAME,
       description: dict.meta.siteDescription,
     }),
   };
 }
 
 export default async function HomePage() {
-  const [dict, profile, projects, posts, skills, experiences] = await Promise.all([
-    getDictionary(),
-    getProfile(),
-    getFeaturedProjects(3),
-    getLatestPosts(3),
-    getSkills(),
-    getExperiences(),
-  ]);
+  const [dict, profile, projects, posts, skills, experiences, projectCount, postCount] =
+    await Promise.all([
+      getDictionary(),
+      getProfile(),
+      getFeaturedProjects(3),
+      getLatestPosts(3),
+      getSkills(),
+      getExperiences(),
+      getPublishedProjectCount(),
+      getPublishedPostCount(),
+    ]);
 
   const locale = dict.locale;
   const basePath = `/${locale}`;
+
+  const socials = [
+    profile?.githubUrl
+      ? { label: "GitHub", href: profile.githubUrl, icon: "github" as const }
+      : null,
+    profile?.linkedinUrl
+      ? { label: "LinkedIn", href: profile.linkedinUrl, icon: "linkedin" as const }
+      : null,
+  ].filter((link): link is NonNullable<typeof link> => link !== null);
+
+  const stats = [
+    {
+      label: dict.home.heroStats.years,
+      value: profile?.yearsOfExperience ?? 0,
+    },
+    { label: dict.home.heroStats.projects, value: projectCount },
+    { label: dict.home.heroStats.skills, value: skills.length },
+    { label: dict.home.heroStats.posts, value: postCount },
+  ];
 
   return (
     <>
       {/* -------------------------------------------------------------------
           Hero
       ------------------------------------------------------------------- */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(ellipse_at_top,var(--color-accent-soft),transparent_60%)]"
-        />
-
-        <Container size="lg">
-          <div className="grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-32">
-            <Reveal>
-              <div className="flex flex-col gap-6">
-                {profile?.availableForWork ? (
-                  <Badge variant="accent" className="w-fit">
-                    <span className="mr-1.5 inline-block size-1.5 rounded-full bg-accent" />
-                    {dict.home.availableForWork}
-                  </Badge>
-                ) : null}
-
-                <div className="flex flex-col gap-4">
-                  <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                    {profile?.fullName ?? dict.home.profileNameFallback}
-                  </h1>
-                  <p className="text-xl text-fg-muted sm:text-2xl">
-                    {profile?.title ?? dict.home.profileTitleFallback}
-                  </p>
-                </div>
-
-                <p className="max-w-xl text-lg text-fg-muted">
-                  {profile?.shortBio ?? dict.home.profileBioFallback}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button size="lg" asChild>
-                    <Link href={`${basePath}/projects`}>
-                      {dict.home.viewProjects}
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </Button>
-
-                  <Button size="lg" variant="secondary" asChild>
-                    <Link href={`${basePath}/contact`}>{dict.home.contactMe}</Link>
-                  </Button>
-                </div>
-
-                <ul className="flex items-center gap-4 pt-2">
-                  {profile?.githubUrl ? (
-                    <li>
-                      <a
-                        href={profile.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-fg"
-                      >
-                        <GithubIcon className="size-4" />
-                        GitHub
-                      </a>
-                    </li>
-                  ) : null}
-                  {profile?.linkedinUrl ? (
-                    <li>
-                      <a
-                        href={profile.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-fg"
-                      >
-                        <LinkedinIcon className="size-4" />
-                        LinkedIn
-                      </a>
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.15} direction="left">
-              <div className="flex justify-center lg:justify-end">
-                {profile?.avatarUrl ? (
-                  <Image
-                    src={profile.avatarUrl}
-                    alt={`${profile.fullName} — portrait`}
-                    width={320}
-                    height={320}
-                    priority
-                    className="size-64 rounded-full border border-border object-cover shadow-card sm:size-80"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="flex size-64 items-center justify-center rounded-full border border-dashed border-border bg-surface text-5xl font-bold text-fg-subtle sm:size-80"
-                  >
-                    {(profile?.fullName ?? "YN")
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
+      <Hero
+        name={profile?.fullName ?? dict.home.profileNameFallback}
+        title={profile?.title ?? dict.home.profileTitleFallback}
+        bio={profile?.shortBio ?? dict.home.profileBioFallback}
+        avatarUrl={profile?.avatarUrl}
+        availableForWork={profile?.availableForWork ?? false}
+        basePath={basePath}
+        availableLabel={dict.home.availableForWork}
+        labels={{
+          viewProjects: dict.home.viewProjects,
+          contactMe: dict.home.contactMe,
+        }}
+        socials={socials}
+        stats={stats}
+        location={profile?.location}
+        resumeUrl={profile?.resumeUrl}
+      />
 
       {/* -------------------------------------------------------------------
           About preview

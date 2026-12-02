@@ -318,6 +318,7 @@ export async function saveProfile(input: ProfileInput): Promise<AdminActionResul
   const payload = {
     fullName: data.fullName,
     title: data.title,
+    avatarUrl: blankToNull(data.avatarUrl),
     shortBio: data.shortBio ?? "",
     bio: data.bio ?? "",
     email: blankToNull(data.email),

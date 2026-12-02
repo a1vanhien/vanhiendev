@@ -11,6 +11,7 @@ import {
   AdminInput,
   AdminTextarea,
 } from "@/components/admin/admin-fields";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { deleteProject, saveProject } from "@/lib/actions/admin";
 
 /**
@@ -38,6 +39,7 @@ export function ProjectEditor({
     order: number;
   };
 }) {
+  const dict = useAdminDictionary();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -58,7 +60,7 @@ export function ProjectEditor({
 
   function handleDelete() {
     if (!project) return;
-    if (!window.confirm(`Delete “${project.title}”? This cannot be undone.`)) return;
+    if (!window.confirm(dict.projects.deleteConfirm.replace("{title}", project.title))) return;
 
     startTransition(async () => {
       const result = await deleteProject(project.id);
@@ -85,65 +87,73 @@ export function ProjectEditor({
           order: Number(values.order ?? 0),
         })
       }
-      submitLabel={project ? "Save project" : "Create project"}
+      submitLabel={project ? dict.projects.submitSave : dict.projects.submitCreate}
       successRedirect={project ? undefined : "/admin/projects"}
     >
       {({ errors }) => (
         <>
-          <AdminFieldset title="Basics">
-            <AdminField label="Title" name="title" error={errors.title}>
+          <AdminFieldset title={dict.projects.basics}>
+            <AdminField label={dict.projects.projectTitle} name="title" error={errors.title}>
               {(props) => <AdminInput {...props} defaultValue={initial.title} required />}
             </AdminField>
 
             <AdminField
-              label="Slug"
+              label={dict.projects.slug}
               name="slug"
               error={errors.slug}
-              hint="lowercase-words-separated-by-dashes"
+              hint={dict.projects.slugHint}
             >
               {(props) => <AdminInput {...props} defaultValue={initial.slug} required />}
             </AdminField>
 
-            <AdminField label="Summary" name="summary" error={errors.summary}>
+            <AdminField label={dict.projects.summary} name="summary" error={errors.summary}>
               {(props) => (
                 <AdminTextarea {...props} rows={3} defaultValue={initial.summary} required />
               )}
             </AdminField>
 
-            <AdminField label="Description" name="description" hint="Markdown is supported.">
+            <AdminField
+              label={dict.projects.descriptionField}
+              name="description"
+              hint={dict.profile.bioHint}
+            >
               {(props) => (
                 <AdminTextarea {...props} rows={10} defaultValue={initial.description} />
               )}
             </AdminField>
           </AdminFieldset>
 
-          <AdminFieldset title="Detail sections">
-            <AdminField label="The problem" name="problem">
+          <AdminFieldset title={dict.projects.detailSections}>
+            <AdminField label={dict.projects.problem} name="problem">
               {(props) => <AdminTextarea {...props} rows={4} defaultValue={initial.problem} />}
             </AdminField>
 
-            <AdminField label="The solution" name="solution">
+            <AdminField label={dict.projects.solution} name="solution">
               {(props) => <AdminTextarea {...props} rows={4} defaultValue={initial.solution} />}
             </AdminField>
           </AdminFieldset>
 
-          <AdminFieldset title="Links">
-            <AdminField label="Thumbnail URL" name="thumbnailUrl" error={errors.thumbnailUrl}>
+          <AdminFieldset title={dict.projects.links}>
+            <AdminField
+              label={dict.projects.thumbnailUrl}
+              name="thumbnailUrl"
+              error={errors.thumbnailUrl}
+            >
               {(props) => <AdminInput {...props} defaultValue={initial.thumbnailUrl} />}
             </AdminField>
 
-            <AdminField label="GitHub URL" name="githubUrl" error={errors.githubUrl}>
+            <AdminField label={dict.projects.githubUrl} name="githubUrl" error={errors.githubUrl}>
               {(props) => <AdminInput {...props} defaultValue={initial.githubUrl} />}
             </AdminField>
 
-            <AdminField label="Live URL" name="liveUrl" error={errors.liveUrl}>
+            <AdminField label={dict.projects.liveUrl} name="liveUrl" error={errors.liveUrl}>
               {(props) => <AdminInput {...props} defaultValue={initial.liveUrl} />}
             </AdminField>
           </AdminFieldset>
 
-          <AdminFieldset title="Visibility">
+          <AdminFieldset title={dict.projects.visibility}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label="Order" name="order" hint="Lower numbers come first.">
+              <AdminField label={dict.projects.order} name="order" hint={dict.projects.orderHint}>
                 {(props) => (
                   <AdminInput {...props} type="number" min={0} defaultValue={initial.order} />
                 )}
@@ -151,12 +161,12 @@ export function ProjectEditor({
 
               <div className="flex flex-col justify-end gap-3">
                 <AdminCheckbox
-                  label="Published"
+                  label={dict.projects.isPublished}
                   name="isPublished"
                   defaultChecked={initial.isPublished}
                 />
                 <AdminCheckbox
-                  label="Featured"
+                  label={dict.projects.isFeatured}
                   name="isFeatured"
                   defaultChecked={initial.isFeatured}
                 />
@@ -166,9 +176,7 @@ export function ProjectEditor({
 
           {project ? (
             <div className="flex items-center justify-between border-t border-border pt-4">
-              <p className="text-xs text-fg-subtle">
-                Deleting a project also removes its images and skill links.
-              </p>
+              <p className="text-xs text-fg-subtle">{dict.projects.deleteWarning}</p>
               <button
                 type="button"
                 onClick={handleDelete}
@@ -180,7 +188,7 @@ export function ProjectEditor({
                 ) : (
                   <Trash2 className="size-3.5" aria-hidden="true" />
                 )}
-                Delete
+                {dict.common.delete}
               </button>
             </div>
           ) : null}

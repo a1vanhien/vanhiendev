@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { themeScript } from "@/lib/theme-script";
+import { RootHeadContent } from "@/components/layout/root-head";
 import "../globals.css";
 
 const inter = Inter({
@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Admin · Developer Portfolio",
+  title: "Admin · Văn Hiến",
   description: "Sign in to manage the portfolio content.",
   robots: { index: false, follow: false },
 };
@@ -31,9 +31,14 @@ export default function LoginLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      translate="no"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <RootHeadContent notranslate />
       </head>
       <body className="min-h-dvh bg-bg text-fg antialiased">{children}</body>
     </html>

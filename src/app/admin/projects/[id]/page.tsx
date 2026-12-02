@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { ProjectEditor } from "@/components/admin/project-editor";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { prisma } from "@/lib/db";
+import { getAdminDictionary } from "@/lib/i18n/admin-dictionary";
 
 /** The "edit project" page. */
 export default async function EditProjectPage({
@@ -13,7 +14,10 @@ export default async function EditProjectPage({
 }) {
   const { id } = await params;
 
-  const project = await prisma.project.findUnique({ where: { id } });
+  const [project, dict] = await Promise.all([
+    prisma.project.findUnique({ where: { id } }),
+    getAdminDictionary(),
+  ]);
 
   if (!project) {
     notFound();
@@ -26,7 +30,7 @@ export default async function EditProjectPage({
         className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Back to projects
+        {dict.common.backToProjects}
       </Link>
 
       <AdminPageHeader title={project.title} description={`/${project.slug}`} />

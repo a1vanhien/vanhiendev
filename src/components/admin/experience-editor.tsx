@@ -11,6 +11,7 @@ import {
   AdminInput,
   AdminTextarea,
 } from "@/components/admin/admin-fields";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { deleteExperience, saveExperience } from "@/lib/actions/admin";
 
 /**
@@ -32,6 +33,7 @@ export function ExperienceEditor({
     order: number;
   };
 }) {
+  const dict = useAdminDictionary();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -52,7 +54,10 @@ export function ExperienceEditor({
 
   function handleDelete() {
     if (!experience) return;
-    if (!window.confirm(`Delete “${experience.position} at ${experience.company}”?`)) return;
+    const message = dict.experience.deleteConfirm
+      .replace("{position}", experience.position)
+      .replace("{company}", experience.company);
+    if (!window.confirm(message)) return;
 
     startTransition(async () => {
       const result = await deleteExperience(experience.id);
@@ -76,63 +81,67 @@ export function ExperienceEditor({
           order: Number(values.order ?? 0),
         })
       }
-      submitLabel={experience ? "Save role" : "Add role"}
+      submitLabel={experience ? dict.experience.submitSave : dict.experience.submitCreate}
       successRedirect={experience ? undefined : "/admin/experience"}
     >
       {({ errors }) => (
         <>
-          <AdminFieldset title="Role">
+          <AdminFieldset title={dict.experience.fieldset}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label="Company" name="company" error={errors.company}>
+              <AdminField label={dict.experience.company} name="company" error={errors.company}>
                 {(props) => <AdminInput {...props} defaultValue={initial.company} required />}
               </AdminField>
 
-              <AdminField label="Position" name="position" error={errors.position}>
+              <AdminField label={dict.experience.position} name="position" error={errors.position}>
                 {(props) => <AdminInput {...props} defaultValue={initial.position} required />}
               </AdminField>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <AdminField label="Location" name="location">
+              <AdminField label={dict.experience.location} name="location">
                 {(props) => <AdminInput {...props} defaultValue={initial.location} />}
               </AdminField>
 
-              <AdminField label="Employment type" name="employmentType" hint="e.g. full-time">
+              <AdminField
+                label={dict.experience.employmentType}
+                name="employmentType"
+                hint={dict.experience.employmentTypeHint}
+              >
                 {(props) => <AdminInput {...props} defaultValue={initial.employmentType} />}
               </AdminField>
 
-              <AdminField label="Order" name="order">
+              <AdminField label={dict.experience.order} name="order">
                 {(props) => (
                   <AdminInput {...props} type="number" min={0} defaultValue={initial.order} />
                 )}
               </AdminField>
             </div>
 
-            <AdminField label="Description" name="description">
+            <AdminField label={dict.experience.descriptionField} name="description">
               {(props) => (
                 <AdminTextarea {...props} rows={6} defaultValue={initial.description} />
               )}
             </AdminField>
           </AdminFieldset>
 
-          <AdminFieldset title="Dates">
+          <AdminFieldset title={dict.experience.dates}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label="Start date" name="startDate">
+              <AdminField label={dict.experience.startDate} name="startDate">
                 {(props) => (
                   <AdminInput {...props} type="date" defaultValue={initial.startDate} />
                 )}
               </AdminField>
 
-              <AdminField label="End date" name="endDate">
+              <AdminField label={dict.experience.endDate} name="endDate">
                 {(props) => <AdminInput {...props} type="date" defaultValue={initial.endDate} />}
               </AdminField>
             </div>
 
             <AdminCheckbox
-              label="Current role"
+              label={dict.experience.isCurrent}
               name="isCurrent"
               defaultChecked={initial.isCurrent}
-              hint="The end date is then shown as “Present”."
+              hint={dict.experience.isCurrentHint}
             />
           </AdminFieldset>
 
@@ -149,7 +158,7 @@ export function ExperienceEditor({
                 ) : (
                   <Trash2 className="size-3.5" aria-hidden="true" />
                 )}
-                Delete
+                {dict.common.delete}
               </button>
             </div>
           ) : null}

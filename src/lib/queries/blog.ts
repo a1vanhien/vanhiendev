@@ -96,6 +96,24 @@ export const getLatestPosts = unstable_cache(
   { tags: [BLOG_TAG] },
 );
 
+/**
+ * The number of published posts.
+ *
+ * Used by the home-page hero, which shows a headline counter.
+ */
+export const getPublishedPostCount = unstable_cache(
+  async (): Promise<number> => {
+    try {
+      return await prisma.blogPost.count({ where: { status: "published" } });
+    } catch (error) {
+      logDatabaseUnavailable("post count", error);
+      return 0;
+    }
+  },
+  ["published-post-count"],
+  { tags: [BLOG_TAG] },
+);
+
 /** A single published post by slug. */
 export const getPostBySlug = unstable_cache(
   async (slug: string) => {

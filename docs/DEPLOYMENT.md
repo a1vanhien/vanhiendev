@@ -3,6 +3,15 @@
 > **Status:** deployed and verified (2026-12-02).
 > The commands below reproduce the deployment from scratch on a fresh VPS.
 
+### What changed in the 2026-12-02 re-deploy
+
+| Change | Why |
+| --- | --- |
+| `rm -rf .next/cache` before `next build` | `unstable_cache` persists to disk. Without clearing it, the build reuses the data cached by the *previous* build — the profile edited in the admin panel would still be baked with the old values. |
+| `location ^~ /uploads/` in the nginx vhost | Next.js snapshots `public/` **when the server boots**. A file written to `public/uploads/` afterwards is *not* served by the app — it 404s until the process restarts. nginx serves the directory straight from disk, so an upload is available immediately. |
+| `UploadAwareImage` (`src/components/shared/upload-aware-image.tsx`) | The Image Optimization API fetches the source **from the app itself**, not through nginx — so an uploaded image 404'd inside the optimizer even though nginx served it. The wrapper sets `unoptimized` for `/uploads/**` and keeps the optimizer for bundled and remote images. |
+| `.next/standalone/public/uploads` is a **symlink** to `public/uploads` | `next build` wipes `.next/`, so uploads stored inside the standalone bundle would be destroyed on every redeploy. The symlink points at the source directory, which lives outside the build output. |
+
 ---
 
 ## 1. Target server
@@ -331,10 +340,60 @@ Renewal is scheduled twice a day:
 | Contact form submission | "Message sent", row landed in `contact_message` |
 | `/sitemap.xml`, `/robots.txt` | 200 |
 | HSTS header | present |
+| `/admin/account` — password change | changed the password; the old sessions were revoked |
+| `POST /api/auth/sign-in/email` with the new password | 200, `role: admin` |
+| Theme kept across a language switch | light stayed light (`/en` → `/vi` → `/en`) |
+| `insertBefore` crash after a simulated DOM mutation | no error; the React tree reconciled |
+| Avatar upload through the admin UI | 200; the file landed in `public/uploads` and is served immediately |
+| The uploaded avatar in the hero | rendered with a direct `/uploads/…` `src` (no optimizer) |
+| A non-image file in the upload folder | 404 (blocked at the nginx layer) |
+| An SVG upload | 404 (SVG is not an allowed extension) |
 
 ---
 
 ## 6. Operational notes
+
+### The browser's built-in translator breaks React hydration
+
+Microsoft Edge ships a *built-in* translator (the `LanguageDetector` API).
+When it decides to translate a page it rewrites the document's text nodes
+behind React's back. React 19 keeps a pointer to the node that should come
+*before* the node it wants to insert; once the translator replaces that
+node the pointer dangles and the next render throws:
+
+```
+NotFoundError: Failed to execute 'insertBefore' on 'Node':
+The node before which the new node is to be inserted is not a child of this node.
+```
+
+In the admin dashboard the crash surfaced through the error boundary as
+"Something went wrong" — the whole panel went blank.
+
+Three defences are in place:
+
+| Defence | Where | Effect |
+| --- | --- | --- |
+| `translate="no"` + `<meta name="google" content="notranslate">` | `src/app/admin/layout.tsx`, `src/app/login/layout.tsx` | The browser does not translate the admin area at all. |
+| `domGuardScript` | `src/lib/dom-guard-script.ts` | `Node.insertBefore` is patched to *append* instead of throwing when the reference node has vanished. Every other error is re-thrown unchanged. |
+| Explicit `<span>` wrappers | `src/app/admin/page.tsx`, `src/components/experience/experience-timeline.tsx`, … | Raw text nodes that sat next to an element are wrapped, so a mutation cannot detach React's anchor. |
+
+The public site keeps the translator enabled — it is genuinely bilingual.
+It relies on the DOM guard alone.
+
+### The theme survives a language switch
+
+The root layout remounts when the locale segment changes, which re-runs the
+blocking theme bootstrap script in `<head>`. If that script applied the
+*system* default on every mount, the interface would snap back to dark each
+time the visitor switched language.
+
+The script is therefore **idempotent** — it only applies a theme when the
+document does not have one yet — and it reads the preference from
+`localStorage` first, falling back to the `theme` cookie (which survives a
+full navigation and works in private browsing, where `localStorage` may
+throw). `ThemeProvider` re-asserts the stored preference after hydration and
+reads the applied theme straight from the DOM through `useSyncExternalStore`,
+so React never disagrees with the document.
 
 ### The admin cookie name changes with the protocol
 
@@ -345,7 +404,6 @@ otherwise the edge gate would bounce every admin request on a production
 deployment.
 
 ### Coexisting with the other apps on this box
-
 | Domain | Application |
 | --- | --- |
 | `vanhiendev.ap.vn` | **Portfolio** (this app) |
@@ -375,12 +433,43 @@ cd /opt/portfolio
 tar -xzf /tmp/portfolio.tar.gz -C /opt/portfolio
 export NODE_OPTIONS="--max-old-space-size=1536"
 npm ci --include=dev --no-audit --no-fund
+npx prisma generate
+rm -rf .next/cache          # ← required, see the table above
 npx next build --webpack
 npx tsx scripts/copy-standalone-assets.ts
 systemctl restart portfolio
 ```
 
 `npm run db:deploy` must be run when the schema changes.
+
+> `deploy.sh` in the repository root performs exactly these steps. Upload it
+> with `scp -O` and run it with `bash deploy.sh` — remember to strip the
+> Windows line endings first (`sed -i 's/\r$//' deploy.sh`) or the script
+> fails with `set: pipefail: invalid option name`.
+
+### Serving uploaded images
+
+Uploaded files live in `/opt/portfolio/public/uploads` and are served by nginx
+directly from that directory:
+
+```nginx
+location ^~ /uploads/ {
+    alias /opt/portfolio/public/uploads/;
+    autoindex off;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+
+    if ($uri !~* \.(png|jpe?g|webp|gif|avif)$) {
+        return 404;
+    }
+
+    try_files $uri =404;
+}
+```
+
+Only image extensions are served — the upload endpoint already rejects every
+other MIME type, but the directory is writable by other processes too, so the
+check is repeated at the web-server level. SVG is deliberately **not** allowed:
+an SVG can carry a `<script>` element.
 
 ---
 

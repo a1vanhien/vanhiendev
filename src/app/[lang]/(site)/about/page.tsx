@@ -186,7 +186,10 @@ export default async function AboutPage() {
                       <div className="flex flex-col gap-1.5">
                         <div className="flex flex-wrap items-baseline gap-x-2">
                           <h3 className="font-semibold tracking-tight">{education.degree}</h3>
-                          <span className="text-fg-muted">@ {education.institution}</span>
+                          <span className="text-fg-muted">
+                            <span>@ </span>
+                            {education.institution}
+                          </span>
                         </div>
                         <p className="text-sm text-fg-subtle">
                           {formatDateRange(

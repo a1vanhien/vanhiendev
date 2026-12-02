@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import type { Locale } from "@/config/i18n";
+import { SITE_NAME } from "@/config/site";
 
 /**
  * Shared metadata helpers for the public pages.
@@ -45,7 +46,7 @@ export function buildOpenGraph({
   return {
     type,
     locale: openGraphLocale(locale),
-    siteName: "Developer Portfolio",
+    siteName: SITE_NAME,
     title,
     description,
     url: path,

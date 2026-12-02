@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { AdminLanguageSwitcher } from "@/components/admin/admin-language-switcher";
+import { useAdminDictionary, useAdminLocale } from "@/components/admin/admin-locale-provider";
 
 /**
  * The admin top bar.
@@ -19,6 +21,8 @@ export function AdminTopBar({
   name: string;
   siteUrl: string;
 }) {
+  const dict = useAdminDictionary();
+  const locale = useAdminLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -43,6 +47,8 @@ export function AdminTopBar({
       </div>
 
       <div className="flex items-center gap-2">
+        <AdminLanguageSwitcher locale={locale} />
+
         <a
           href={siteUrl}
           target="_blank"
@@ -50,7 +56,7 @@ export function AdminTopBar({
           className="inline-flex h-9 items-center gap-2 rounded-pill border border-border bg-surface px-3 text-sm text-fg-muted transition-colors hover:border-accent/50 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ExternalLink className="size-3.5" aria-hidden="true" />
-          View site
+          {dict.topBar.viewSite}
         </a>
 
         <button
@@ -61,7 +67,7 @@ export function AdminTopBar({
           className="inline-flex h-9 items-center gap-2 rounded-pill border border-border bg-surface px-3 text-sm text-fg-muted transition-colors hover:border-danger/50 hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
-          {isPending ? "Signing out…" : "Sign out"}
+          {isPending ? dict.topBar.signingOut : dict.topBar.signOut}
         </button>
       </div>
     </header>

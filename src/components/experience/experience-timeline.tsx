@@ -27,7 +27,10 @@ export function ExperienceTimeline({ experiences, locale = "en" }: ExperienceTim
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-baseline gap-x-2">
               <h3 className="font-semibold tracking-tight">{experience.position}</h3>
-              <span className="text-fg-muted">@ {experience.company}</span>
+              <span className="text-fg-muted">
+                <span>@ </span>
+                {experience.company}
+              </span>
             </div>
 
             <p className="text-sm text-fg-subtle">

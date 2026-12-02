@@ -46,7 +46,7 @@ const prisma = new PrismaClient({ adapter });
 // ---------------------------------------------------------------------------
 
 const PLACEHOLDER = {
-  fullName: "[Your Name]",
+  fullName: "Văn Hiến",
   title: "Software Developer",
   email: "you@example.com",
   github: "https://github.com/your-username",
@@ -266,7 +266,7 @@ async function main(): Promise<void> {
     update: {},
     create: {
       id: "default",
-      siteName: "Developer Portfolio",
+      siteName: "Văn Hiến",
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
       siteDescription:
         "Personal developer portfolio — projects, experience, technical writing and contact information.",

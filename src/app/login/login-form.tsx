@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Loader2, LogIn } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 
 /**
  * The admin sign-in form.
@@ -15,6 +16,7 @@ import { authClient } from "@/lib/auth-client";
  * — the same generic message is shown for both.
  */
 export function LoginForm() {
+  const dict = useAdminDictionary();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -35,7 +37,7 @@ export function LoginForm() {
       });
 
       if (signInError) {
-        setError("Invalid email or password.");
+        setError(dict.login.invalid);
         return;
       }
 
@@ -60,7 +62,7 @@ export function LoginForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="text-sm font-medium text-fg">
-          Email
+          {dict.login.email}
         </label>
         <input
           id="email"
@@ -77,7 +79,7 @@ export function LoginForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="password" className="text-sm font-medium text-fg">
-          Password
+          {dict.login.password}
         </label>
         <input
           id="password"
@@ -103,7 +105,7 @@ export function LoginForm() {
         ) : (
           <LogIn className="size-4" aria-hidden="true" />
         )}
-        {isPending ? "Signing in…" : "Sign in"}
+        {isPending ? dict.login.signingIn : dict.login.submit}
       </button>
     </form>
   );

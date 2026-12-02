@@ -5,19 +5,20 @@ import { useTransition } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { AdminField, AdminFieldset, AdminInput } from "@/components/admin/admin-fields";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { deleteSkill, saveSkill } from "@/lib/actions/admin";
 
 const CATEGORIES = [
-  ["language", "Language"],
-  ["framework", "Framework"],
-  ["runtime", "Runtime"],
-  ["database", "Database"],
-  ["devops", "DevOps"],
-  ["tool", "Tool"],
-  ["other", "Other"],
+  "language",
+  "framework",
+  "runtime",
+  "database",
+  "devops",
+  "tool",
+  "other",
 ] as const;
 
-type SkillCategory = (typeof CATEGORIES)[number][0];
+type SkillCategory = (typeof CATEGORIES)[number];
 
 /** The skill editor. */
 export function SkillEditor({
@@ -25,11 +26,12 @@ export function SkillEditor({
 }: {
   skill?: { id: string; name: string; category: string; level: number; order: number };
 }) {
+  const dict = useAdminDictionary();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const isCategory = (value: string): value is SkillCategory =>
-    CATEGORIES.some(([category]) => category === value);
+    CATEGORIES.some((category) => category === value);
 
   const initial = {
     name: skill?.name ?? "",
@@ -40,7 +42,7 @@ export function SkillEditor({
 
   function handleDelete() {
     if (!skill) return;
-    if (!window.confirm(`Delete “${skill.name}”?`)) return;
+    if (!window.confirm(dict.skills.deleteConfirm.replace("{name}", skill.name))) return;
 
     startTransition(async () => {
       const result = await deleteSkill(skill.id);
@@ -60,40 +62,40 @@ export function SkillEditor({
           order: Number(values.order ?? 0),
         });
       }}
-      submitLabel={skill ? "Save skill" : "Add skill"}
+      submitLabel={skill ? dict.skills.submitSave : dict.skills.submitCreate}
       successRedirect={skill ? undefined : "/admin/skills"}
     >
       {({ errors }) => (
         <>
-          <AdminFieldset title="Skill">
-            <AdminField label="Name" name="name" error={errors.name}>
+          <AdminFieldset title={dict.skills.fieldset}>
+            <AdminField label={dict.skills.name} name="name" error={errors.name}>
               {(props) => <AdminInput {...props} defaultValue={initial.name} required />}
             </AdminField>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <AdminField label="Category" name="category">
+              <AdminField label={dict.skills.category} name="category">
                 {(props) => (
                   <select
                     {...props}
                     defaultValue={initial.category}
                     className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg focus-visible:border-accent focus-visible:outline-none"
                   >
-                    {CATEGORIES.map(([value, label]) => (
+                    {CATEGORIES.map((value) => (
                       <option key={value} value={value}>
-                        {label}
+                        {dict.skillCategories[value]}
                       </option>
                     ))}
                   </select>
                 )}
               </AdminField>
 
-              <AdminField label="Level" name="level" hint="1 (beginner) to 5 (expert)">
+              <AdminField label={dict.skills.level} name="level" hint={dict.skills.levelHint}>
                 {(props) => (
                   <AdminInput {...props} type="number" min={1} max={5} defaultValue={initial.level} />
                 )}
               </AdminField>
 
-              <AdminField label="Order" name="order">
+              <AdminField label={dict.skills.order} name="order">
                 {(props) => (
                   <AdminInput {...props} type="number" min={0} defaultValue={initial.order} />
                 )}
@@ -114,7 +116,7 @@ export function SkillEditor({
                 ) : (
                   <Trash2 className="size-3.5" aria-hidden="true" />
                 )}
-                Delete
+                {dict.common.delete}
               </button>
             </div>
           ) : null}

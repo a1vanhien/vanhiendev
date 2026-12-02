@@ -16,7 +16,7 @@
  * This runs automatically after `npm run build`.
  */
 
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -42,4 +42,43 @@ if (existsSync(publicSource)) {
   const publicTarget = resolve(standaloneDir, "public");
   cpSync(publicSource, publicTarget, { recursive: true });
   console.info("✓ copied public → .next/standalone/public");
+
+  /*
+   * KEEP THE UPLOADS OUTSIDE THE BUILD OUTPUT
+   * ----------------------------------------
+   * `next build` wipes `.next/`, so anything stored inside the standalone
+   * bundle is destroyed on every redeploy — that would delete every avatar
+   * the owner has uploaded.
+   *
+   * The upload directory therefore stays in the project root (`public/uploads`)
+   * and the standalone bundle gets a *symlink* to it. The link is relative, so
+   * the bundle stays relocatable:
+   *
+   *   .next/standalone/public/uploads → ../../../public/uploads
+   *
+   * From `<root>/.next/standalone/public/`, three levels up is `<root>`.
+   *
+   * When symlinks are unavailable (Windows without developer mode), the
+   * directory is copied instead — the uploads then survive until the next
+   * build, which is still better than losing them silently.
+   */
+  const uploadsSource = resolve(publicSource, "uploads");
+  const uploadsTarget = resolve(publicTarget, "uploads");
+
+  if (existsSync(uploadsSource)) {
+    // The target must NOT exist — `symlinkSync` fails with EEXIST otherwise.
+    rmSync(uploadsTarget, { recursive: true, force: true });
+
+    try {
+      symlinkSync("../../../public/uploads", uploadsTarget, "dir");
+      console.info("✓ linked .next/standalone/public/uploads → public/uploads");
+    } catch {
+      mkdirSync(uploadsTarget, { recursive: true });
+      cpSync(uploadsSource, uploadsTarget, { recursive: true });
+      console.warn(
+        "⚠ could not symlink the upload directory — copied it instead. " +
+          "Uploaded files will be lost on the next redeploy.",
+      );
+    }
+  }
 }

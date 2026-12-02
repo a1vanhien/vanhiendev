@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { SkillEditor } from "@/components/admin/skill-editor";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { prisma } from "@/lib/db";
+import { getAdminDictionary } from "@/lib/i18n/admin-dictionary";
 
 /** The "edit skill" page. */
 export default async function EditSkillPage({
@@ -13,7 +14,10 @@ export default async function EditSkillPage({
 }) {
   const { id } = await params;
 
-  const skill = await prisma.skill.findUnique({ where: { id } });
+  const [skill, dict] = await Promise.all([
+    prisma.skill.findUnique({ where: { id } }),
+    getAdminDictionary(),
+  ]);
 
   if (!skill) {
     notFound();
@@ -26,10 +30,10 @@ export default async function EditSkillPage({
         className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Back to skills
+        {dict.common.backToSkills}
       </Link>
 
-      <AdminPageHeader title={skill.name} description="Edit this skill." />
+      <AdminPageHeader title={skill.name} description={dict.skills.description} />
 
       <SkillEditor
         skill={{

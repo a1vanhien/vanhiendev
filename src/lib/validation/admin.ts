@@ -26,6 +26,26 @@ const optionalEmail = z.preprocess(
   z.string().trim().email("Must be a valid email").max(200).optional(),
 );
 
+/**
+ * An optional image path.
+ *
+ * Unlike {@link optionalUrl} this also accepts a **relative** path such as
+ * `/uploads/abc.png` — that is what the upload endpoint returns, and it is
+ * served by Next.js as a static asset.
+ */
+const optionalImagePath = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) => value.startsWith("/uploads/") || /^https?:\/\//i.test(value),
+      "Must be an uploaded image or an absolute URL",
+    )
+    .optional(),
+);
+
 export const projectSchema = z.object({
   id: z.string().min(1).optional(),
   slug: z
@@ -95,6 +115,7 @@ export type ExperienceInput = z.input<typeof experienceSchema>;
 export const profileSchema = z.object({
   fullName: z.string().trim().min(1, "A name is required").max(160),
   title: z.string().trim().min(1, "A title is required").max(160),
+  avatarUrl: optionalImagePath,
   shortBio: z.string().trim().max(500).default(""),
   bio: z.string().trim().max(20_000).default(""),
   email: optionalEmail,
@@ -121,6 +142,33 @@ export const settingsSchema = z.object({
 });
 
 export type SettingsInput = z.input<typeof settingsSchema>;
+
+/**
+ * The password-change schema.
+ *
+ * `refine` compares the two new-password fields; the current password is
+ * only checked against the stored hash by better-auth itself.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "The current password is required").max(128),
+    newPassword: z
+      .string()
+      .min(8, "The new password must be at least 8 characters")
+      .max(128, "The new password is too long"),
+    confirmPassword: z.string().min(1, "Please confirm the new password").max(128),
+    revokeOtherSessions: z.boolean().default(true),
+  })
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    message: "The new passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((value) => value.newPassword !== value.currentPassword, {
+    message: "The new password must differ from the current one",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
 
 /** The shared result shape of every admin mutation. */
 export interface AdminActionResult {

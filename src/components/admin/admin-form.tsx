@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Loader2, Save } from "lucide-react";
+import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 
 /**
  * The values submitted by an admin form.
@@ -29,7 +30,7 @@ export interface AdminFormResult {
 export function AdminForm({
   action,
   children,
-  submitLabel = "Save changes",
+  submitLabel,
   successRedirect,
 }: {
   action: (values: AdminFormValues) => Promise<AdminFormResult>;
@@ -38,6 +39,7 @@ export function AdminForm({
   /** Where to go after a successful submit — defaults to staying on the page. */
   successRedirect?: string;
 }) {
+  const dict = useAdminDictionary();
   const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -64,8 +66,8 @@ export function AdminForm({
         setMessage(
           result.message ??
             (result.errors && Object.keys(result.errors).length > 0
-              ? "Please fix the highlighted fields and try again."
-              : "Something went wrong. Please try again."),
+              ? dict.common.errorFields
+              : dict.common.errorGeneric),
         );
         return;
       }
@@ -102,7 +104,7 @@ export function AdminForm({
           ) : (
             <Save className="size-4" aria-hidden="true" />
           )}
-          {isPending ? "Saving…" : submitLabel}
+          {isPending ? dict.common.saving : (submitLabel ?? dict.common.save)}
         </button>
       </div>
     </form>

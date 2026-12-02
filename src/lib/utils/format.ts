@@ -78,6 +78,29 @@ export function formatFullDate(date: DateInput, locale: Locale = defaultLocale):
   return FULL_DATE_FORMAT[locale].format(value);
 }
 
+/**
+ * A full date and time, e.g. "15 Mar 2026, 14:05".
+ *
+ * The format is pinned to UTC and to an explicit locale so the server and
+ * the browser always produce the same string — a locale-dependent format
+ * would differ between the server's timezone and the visitor's, which is a
+ * classic hydration mismatch.
+ */
+export function formatDateTime(date: DateInput, locale: Locale = defaultLocale): string {
+  const value = toDate(date);
+  if (!value) return "";
+
+  const datePart = MONTH_YEAR_FORMAT[locale].format(value);
+  const timePart = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  }).format(value);
+
+  return `${datePart}, ${timePart}`;
+}
+
 /** e.g. "Mar 2026 — Present" / "thg 3, 2026 — Hiện tại". */
 export function formatDateRange(
   start: DateInput,

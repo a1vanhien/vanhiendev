@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { PostEditor } from "@/components/admin/post-editor";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { prisma } from "@/lib/db";
+import { getAdminDictionary } from "@/lib/i18n/admin-dictionary";
 
 /** The "edit post" page. */
 export default async function EditPostPage({
@@ -13,7 +14,10 @@ export default async function EditPostPage({
 }) {
   const { id } = await params;
 
-  const post = await prisma.blogPost.findUnique({ where: { id } });
+  const [post, dict] = await Promise.all([
+    prisma.blogPost.findUnique({ where: { id } }),
+    getAdminDictionary(),
+  ]);
 
   if (!post) {
     notFound();
@@ -26,7 +30,7 @@ export default async function EditPostPage({
         className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Back to blog
+        {dict.common.backToBlog}
       </Link>
 
       <AdminPageHeader title={post.title} description={`/${post.slug}`} />

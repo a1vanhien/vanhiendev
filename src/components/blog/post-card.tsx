@@ -1,8 +1,8 @@
 import { CalendarDays, Clock } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { UploadAwareImage } from "@/components/shared/upload-aware-image";
 import type { Locale } from "@/config/i18n";
 import type { PostListItem } from "@/lib/queries/blog";
 import { formatDate, toIsoString } from "@/lib/utils/format";
@@ -31,7 +31,7 @@ export function PostCard({
       >
         {post.coverImageUrl ? (
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-raised">
-            <Image
+            <UploadAwareImage
               src={post.coverImageUrl}
               alt={`${post.title} cover`}
               fill
@@ -65,7 +65,9 @@ export function PostCard({
             ) : null}
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
-              {post.readingTimeMinutes} {minReadLabel}
+              <span>
+                {post.readingTimeMinutes} <span>{minReadLabel}</span>
+              </span>
             </span>
           </div>
         </div>

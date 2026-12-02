@@ -31,7 +31,7 @@ function createAuth() {
   const env = getServerEnv({ strict: false });
 
   return betterAuth({
-    appName: "Developer Portfolio",
+    appName: "Văn Hiến",
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
 

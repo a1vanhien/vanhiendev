@@ -1,10 +1,10 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/layout/container";
 import { Reveal } from "@/components/shared/reveal";
+import { UploadAwareImage } from "@/components/shared/upload-aware-image";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getProjectBySlug, getPublishedProjects } from "@/lib/queries/projects";
 import { DatabaseUnavailableError } from "@/lib/db/errors";
@@ -158,7 +158,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         <section className="py-10">
           <Container size="lg">
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-card border border-border bg-surface-raised">
-              <Image
+              <UploadAwareImage
                 src={project.thumbnailUrl}
                 alt={`${project.title} preview`}
                 fill
@@ -235,7 +235,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                     key={image.id}
                     className="relative aspect-[16/9] w-full overflow-hidden rounded-card border border-border bg-surface-raised"
                   >
-                    <Image
+                    <UploadAwareImage
                       src={image.url}
                       alt={image.alt}
                       fill

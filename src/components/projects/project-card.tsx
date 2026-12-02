@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { GithubIcon } from "@/components/shared/brand-icons";
+import { UploadAwareImage } from "@/components/shared/upload-aware-image";
 import type { ProjectListItem } from "@/lib/queries/projects";
 
 export interface ProjectCardProps {
@@ -33,7 +33,7 @@ export function ProjectCard({
       >
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-raised">
           {project.thumbnailUrl ? (
-            <Image
+            <UploadAwareImage
               src={project.thumbnailUrl}
               alt={`${project.title} preview`}
               fill

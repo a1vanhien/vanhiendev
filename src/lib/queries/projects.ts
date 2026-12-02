@@ -70,8 +70,25 @@ export const getPublishedProjects = unstable_cache(
   { tags: [PROJECTS_TAG] },
 );
 
-/** The featured projects shown on the home page. */
-export const getFeaturedProjects = unstable_cache(
+/**
+ * The number of published projects.
+ *
+ * Used by the home-page hero, which shows a headline counter.
+ */
+export const getPublishedProjectCount = unstable_cache(
+  async (): Promise<number> => {
+    try {
+      return await prisma.project.count({ where: { isPublished: true } });
+    } catch (error) {
+      logDatabaseUnavailable("project count", error);
+      return 0;
+    }
+  },
+  ["published-project-count"],
+  { tags: [PROJECTS_TAG] },
+);
+
+/** The featured projects shown on the home page. */export const getFeaturedProjects = unstable_cache(
   async (limit = 3): Promise<ProjectListItem[]> => {
     try {
       const projects = await prisma.project.findMany({

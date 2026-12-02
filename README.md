@@ -18,7 +18,7 @@ Admin Dashboard for managing every piece of content.
 | 4 — Data Layer & Database | ✅ Complete | Schema, migrations, seed, Prisma client — verified against a live database |
 | 5 — Auth & Backend | ✅ Complete | better-auth (Prisma adapter + admin plugin), three-tier gate, Server Actions |
 | 6 — Public Pages | ✅ Complete | Home, about, projects, experience, blog, contact — bilingual (EN/VI) |
-| 7 — Admin Dashboard | ✅ Complete | Dashboard, projects, blog, skills, experience, profile, settings, messages |
+| 7 — Admin Dashboard | ✅ Complete | Dashboard, projects, blog, skills, experience, profile, settings, messages, account |
 | 8 — Testing & Hardening | 🟡 In progress | Vitest harness in place; full E2E suite still to do |
 | 9 — Deployment | ✅ Complete | **Live at `https://vanhiendev.ap.vn`** — see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) |
 
@@ -174,6 +174,7 @@ src/
 │  │  ├─ page.tsx              # Home
 │  │  ├─ about/ projects/ experience/ blog/ contact/
 │  ├─ admin/                   # Admin dashboard — route group, auth-guarded
+│  │  ├─ account/              # Password change + active sessions
 │  ├─ api/                     # Route handlers (auth, files, revalidate)
 │  ├─ globals.css              # Tailwind v4 @theme design tokens
 │  └─ layout.tsx               # Root layout: fonts, theme bootstrap script
@@ -280,6 +281,35 @@ Phase 7).
 The full runbook — host preparation, the systemd unit, the nginx vhost, the
 certificate, backups and the update procedure — is in
 [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+
+### The browser's built-in translator
+
+Microsoft Edge ships a built-in translator (the `LanguageDetector` API) that
+rewrites the document's text nodes behind React's back. React 19 keeps a
+pointer to the node that should come *before* the node it wants to insert;
+once the translator replaces that node, the next render throws:
+
+```
+NotFoundError: Failed to execute 'insertBefore' on 'Node':
+The node before which the new node is to be inserted is not a child of this node.
+```
+
+The admin area opts out of translation entirely (`translate="no"` on `<html>`
+plus `<meta name="google" content="notranslate">`), and a small inline guard
+(`src/lib/dom-guard-script.ts`) makes `Node.insertBefore` append instead of
+throwing when the reference node has vanished. The public site keeps the
+translator enabled — it is genuinely bilingual — and relies on the guard.
+
+### The theme survives a language switch
+
+Switching the language remounts the root layout, which re-runs the blocking
+theme bootstrap script in `<head>`. That script is **idempotent** — it only
+applies a theme when the document does not have one yet — and it reads the
+preference from `localStorage`, falling back to the `theme` cookie so the
+choice survives a full navigation and works in private browsing.
+`ThemeProvider` re-asserts the stored preference after hydration and reads
+the applied theme straight from the DOM through `useSyncExternalStore`, so
+React never disagrees with the document.
 
 ### Internationalisation
 
