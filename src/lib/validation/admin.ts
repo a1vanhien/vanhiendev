@@ -9,21 +9,54 @@ import { z } from "zod";
  */
 
 /**
+ * Strip one layer of matching surrounding quotes and surrounding whitespace.
+ *
+ * People frequently paste a URL straight from a browser bar or a document,
+ * where it is wrapped in quotation marks (`"https://example.com"`). Those
+ * stray quotes are not part of the value, so they are removed before the
+ * value is validated — otherwise the field is rejected with a confusing
+ * "Must be a valid URL" error even though the URL itself is fine.
+ */
+function unquote(value: string): string {
+  const trimmed = value.trim();
+  const match = /^(["'])(.*)\1$/s.exec(trimmed);
+
+  return (match?.[2] ?? trimmed).trim();
+}
+
+/**
  * An optional URL.
  *
  * The admin forms submit an empty string for a field the admin left blank, so
  * the empty string has to be treated as "not provided" — otherwise the schema
  * would reject a perfectly valid blank field.
  */
-const optionalUrl = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-  z.string().trim().url("Must be a valid URL").max(500).optional(),
-);
+const optionalUrl = z.preprocess((value) => {
+  if (typeof value !== "string") return value;
+
+  const cleaned = unquote(value);
+
+  return cleaned === "" ? undefined : cleaned;
+}, z.string().trim().url("Must be a valid URL").max(500).optional());
 
 /** An optional email address — an empty string means "not provided". */
-const optionalEmail = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-  z.string().trim().email("Must be a valid email").max(200).optional(),
+const optionalEmail = z.preprocess((value) => {
+  if (typeof value !== "string") return value;
+
+  const cleaned = unquote(value);
+
+  return cleaned === "" ? undefined : cleaned;
+}, z.string().trim().email("Must be a valid email").max(200).optional());
+
+/**
+ * A **required** URL.
+ *
+ * Same quote-stripping as {@link optionalUrl}, but the value has to be
+ * present.
+ */
+const requiredUrl = z.preprocess(
+  (value) => (typeof value === "string" ? unquote(value) : value),
+  z.string().trim().url("Must be a valid URL").max(500),
 );
 
 /**
@@ -34,7 +67,13 @@ const optionalEmail = z.preprocess(
  * served by Next.js as a static asset.
  */
 const optionalImagePath = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  (value) => {
+    if (typeof value !== "string") return value;
+
+    const cleaned = unquote(value);
+
+    return cleaned === "" ? undefined : cleaned;
+  },
   z
     .string()
     .trim()
@@ -90,7 +129,9 @@ export type PostInput = z.input<typeof postSchema>;
 export const skillSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().trim().min(1, "A name is required").max(80),
-  category: z.enum(["language", "framework", "runtime", "database", "devops", "tool", "other"]).default("other"),
+  category: z
+    .enum(["language", "framework", "runtime", "database", "devops", "tool", "other"])
+    .default("other"),
   level: z.number().int().min(1).max(5).default(3),
   order: z.number().int().min(0).max(9999).default(0),
 });
@@ -116,7 +157,7 @@ export const profileSchema = z.object({
   fullName: z.string().trim().min(1, "A name is required").max(160),
   title: z.string().trim().min(1, "A title is required").max(160),
   avatarUrl: optionalImagePath,
-  shortBio: z.string().trim().max(500).default(""),
+  shortBio: z.string().trim().max(2000, "The short bio is too long").default(""),
   bio: z.string().trim().max(20_000).default(""),
   email: optionalEmail,
   phone: z.string().trim().max(60).optional(),
@@ -132,13 +173,18 @@ export type ProfileInput = z.input<typeof profileSchema>;
 
 export const settingsSchema = z.object({
   siteName: z.string().trim().min(1, "A site name is required").max(160),
-  siteUrl: z.string().trim().url("Must be a valid URL").max(500),
+  siteUrl: requiredUrl,
   siteDescription: z.string().trim().max(500).default(""),
   email: optionalEmail,
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   allowContactForm: z.boolean().default(true),
   showCookieBanner: z.boolean().default(false),
+  accentColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Must be a hex colour such as #6366f1")
+    .default("#6366f1"),
 });
 
 export type SettingsInput = z.input<typeof settingsSchema>;
