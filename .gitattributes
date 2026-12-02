@@ -1,0 +1,13 @@
+# Normalise the line endings of the shell scripts.
+#
+# The deployment script is uploaded to a Debian VPS and run with bash. Git
+# checks out files with CRLF on Windows by default, which makes bash fail
+# with `set: -^M: invalid option` and `systemctl restart portfolio\x0d.service`.
+# These entries keep the scripts LF-only on every platform.
+*.sh text eol=lf
+
+# Shell scripts are always LF, never CRLF.
+*.bash text eol=lf
+
+# Keep the snapshots and the generated Prisma client out of the repository.
+*.png binary
