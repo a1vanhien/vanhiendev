@@ -34,9 +34,8 @@ function isInfrastructurePath(pathname: string): boolean {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     pathname === "/favicon.ico" ||
-    pathname.includes(".") ||
-    pathname === "/icon" ||
-    pathname === "/apple-icon"
+    // Any path with a file extension is a static asset (icons, images, …).
+    pathname.includes(".")
   );
 }
 
