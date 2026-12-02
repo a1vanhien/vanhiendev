@@ -22,6 +22,7 @@ export default async function AdminSettingsPage() {
           linkedinUrl: settings?.linkedinUrl ?? "",
           allowContactForm: settings?.allowContactForm ?? true,
           showCookieBanner: settings?.showCookieBanner ?? false,
+          accentColor: settings?.accentColor ?? "#6366f1",
         }}
       />
     </>

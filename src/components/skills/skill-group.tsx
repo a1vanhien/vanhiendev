@@ -55,12 +55,20 @@ export function SkillGroup({ skills, categoryLabels }: SkillGroupProps) {
                     rel="noopener noreferrer"
                     className="inline-block"
                   >
-                    <Badge variant="default" className="hover:border-accent/50 hover:text-fg">
+                    <Badge
+                      variant="default"
+                      className="transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+                    >
                       {skill.name}
                     </Badge>
                   </a>
                 ) : (
-                  <Badge variant="default">{skill.name}</Badge>
+                  <Badge
+                    variant="default"
+                    className="transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+                  >
+                    {skill.name}
+                  </Badge>
                 )}
               </li>
             ))}

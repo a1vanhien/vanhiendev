@@ -8,6 +8,7 @@ import {
   AdminInput,
   AdminTextarea,
 } from "@/components/admin/admin-fields";
+import { AccentPicker } from "@/components/admin/accent-picker";
 import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
 import { saveSettings } from "@/lib/actions/admin";
 
@@ -24,6 +25,7 @@ export function SettingsEditor({
     linkedinUrl: string;
     allowContactForm: boolean;
     showCookieBanner: boolean;
+    accentColor: string;
   };
 }) {
   const dict = useAdminDictionary();
@@ -37,6 +39,7 @@ export function SettingsEditor({
     linkedinUrl: settings.linkedinUrl,
     allowContactForm: settings.allowContactForm,
     showCookieBanner: settings.showCookieBanner,
+    accentColor: settings.accentColor,
   };
 
   return (
@@ -51,6 +54,7 @@ export function SettingsEditor({
           linkedinUrl: values.linkedinUrl ?? "",
           allowContactForm: values.allowContactForm === "true",
           showCookieBanner: values.showCookieBanner === "true",
+          accentColor: values.accentColor ?? initial.accentColor,
         })
       }
       submitLabel={dict.settings.submit}
@@ -76,6 +80,23 @@ export function SettingsEditor({
                 <AdminTextarea {...props} rows={3} defaultValue={initial.siteDescription} />
               )}
             </AdminField>
+          </AdminFieldset>
+
+          <AdminFieldset title={dict.settings.appearance ?? "Appearance"}>
+            <AccentPicker
+              value={initial.accentColor}
+              labels={{
+                label: dict.settings.accentColor,
+                hint: dict.settings.accentColorHint,
+                palettes: dict.settings.accentPalettes,
+              }}
+            />
+
+            {errors.accentColor ? (
+              <p role="alert" className="text-xs text-danger">
+                {errors.accentColor}
+              </p>
+            ) : null}
           </AdminFieldset>
 
           <AdminFieldset title={dict.settings.contact}>

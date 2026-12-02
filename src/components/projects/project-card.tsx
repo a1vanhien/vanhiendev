@@ -26,7 +26,7 @@ export function ProjectCard({
   const demoLabel = labels?.liveDemo ?? "Live demo";
 
   return (
-    <Card interactive className="group flex h-full flex-col overflow-hidden">
+    <Card interactive variant="glow" className="group flex h-full flex-col overflow-hidden">
       <Link
         href={`${basePath}/projects/${project.slug}`}
         className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -43,15 +43,21 @@ export function ProjectCard({
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-full items-center justify-center text-sm font-medium text-fg-subtle"
+              className="surface-gradient flex h-full items-center justify-center text-sm font-medium text-fg-subtle"
             >
               {project.title}
             </div>
           )}
+
+          {/* Accent line that grows on hover */}
+          <span
+            aria-hidden="true"
+            className="accent-gradient absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
+          />
         </div>
 
         <div className="flex flex-1 flex-col gap-3 p-6">
-          <h3 className="flex items-center gap-1.5 font-semibold tracking-tight">
+          <h3 className="flex items-center gap-1.5 font-semibold tracking-tight transition-colors group-hover:text-accent">
             {project.title}
             <ArrowUpRight
               className="size-4 shrink-0 text-fg-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"

@@ -170,7 +170,8 @@
   },
   "footer": {
     "tagline": "Được thiết kế và xây dựng bằng Next.js, TypeScript và Tailwind CSS.",
-    "copyright": "© {year} {siteName}. Bảo lưu mọi quyền.",    "label": "Chân trang"
+    "copyright": "© {year} {siteName}. Bảo lưu mọi quyền.",
+    "label": "Chân trang"
   },
   "notFound": {
     "title": "Trang này không tồn tại",
@@ -196,7 +197,9 @@
     "contactDescription": "Liên hệ về dự án, câu hỏi hoặc cơ hội hợp tác."
   },
   "admin": {
-    "brand": { "label": "Quản trị" },
+    "brand": {
+      "label": "Quản trị"
+    },
     "nav": {
       "label": "Các mục quản trị",
       "dashboard": "Bảng điều khiển",
@@ -415,7 +418,18 @@
       "linkedinUrl": "URL LinkedIn",
       "allowContactForm": "Cho phép biểu mẫu liên hệ",
       "showCookieBanner": "Hiển thị thanh thông báo cookie",
-      "submit": "Lưu cài đặt"
+      "submit": "Lưu cài đặt",
+      "appearance": "Giao diện",
+      "accentColor": "Màu nhấn",
+      "accentColorHint": "Bảng màu này chi phối toàn bộ màu nhấn, gradient và hiệu ứng phát sáng trên trang. Xem trước diễn ra ngay lập tức — hãy lưu để giữ lại.",
+      "accentPalettes": {
+        "indigo": "Indigo",
+        "aurora": "Aurora",
+        "sunset": "Hoàng hôn",
+        "emerald": "Ngọc lục",
+        "rose": "Hồng",
+        "mono": "Đơn sắc"
+      }
     },
     "account": {
       "title": "Tài khoản",

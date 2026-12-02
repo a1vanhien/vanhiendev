@@ -7,6 +7,7 @@ import { RootHeadContent } from "@/components/layout/root-head";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { requireAdmin } from "@/lib/auth-guards";
 import { getAdminDictionary } from "@/lib/i18n/admin-dictionary";
+import { accentStyle } from "@/lib/accent-style";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { resolveSiteName } from "@/lib/utils/site-name";
 import "../globals.css";
@@ -59,6 +60,7 @@ export default async function AdminLayout({
       translate="no"
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable}`}
+      style={accentStyle(settings?.accentColor)}
     >
       <head>
         <RootHeadContent notranslate />

@@ -4,6 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GithubIcon, LinkedinIcon } from "@/components/shared/brand-icons";
 import { Reveal } from "@/components/shared/reveal";
+import { AuroraBackground } from "@/components/shared/aurora-background";
+import { Counter } from "@/components/shared/counter";
+import { TiltCard } from "@/components/shared/tilt-card";
 import { UploadAwareImage } from "@/components/shared/upload-aware-image";
 
 export interface HeroStat {
@@ -47,6 +50,11 @@ export interface HeroProps {
  * The layout is deliberately asymmetric: a two-column grid with the copy on
  * the left and a framed portrait on the right, plus a row of headline stats
  * that ground the introduction in facts rather than adjectives.
+ *
+ * The background is an animated aurora — three blurred colour fields that
+ * drift slowly behind a faint grid. The name is rendered with the gradient
+ * text effect, and the headline counters count up when they scroll into
+ * view.
  */
 export function Hero({
   name,
@@ -70,15 +78,13 @@ export function Hero({
     .toUpperCase();
 
   return (
-    <section className="relative overflow-hidden border-b border-border">
+    <section className="border-border relative overflow-hidden border-b">
       {/* Ambient background */}
+      <AuroraBackground />
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(ellipse_60%_50%_at_15%_0%,var(--color-accent-soft),transparent_70%),radial-gradient(ellipse_50%_45%_at_95%_20%,var(--color-accent-soft),transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent_75%)] [background-size:56px_56px] opacity-[0.35]"
       />
 
       <div className="relative mx-auto w-full max-w-7xl px-6 sm:px-8">
@@ -89,8 +95,8 @@ export function Hero({
           <div className="flex flex-col gap-7">
             {availableForWork ? (
               <Reveal>
-                <Badge variant="accent" className="w-fit">
-                  <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-accent" />
+                <Badge variant="accent" className="glow-soft w-fit">
+                  <span className="bg-accent mr-1.5 inline-block size-1.5 animate-pulse rounded-full" />
                   {availableLabel}
                 </Badge>
               </Reveal>
@@ -98,19 +104,19 @@ export function Hero({
 
             <Reveal delay={0.05}>
               <div className="flex flex-col gap-4">
-                <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                  {name}
+                <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                  <span className="text-gradient">{name}</span>
                 </h1>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <p className="text-xl text-fg-muted sm:text-2xl">{title}</p>
+                  <p className="text-fg-muted text-xl sm:text-2xl">{title}</p>
 
                   {location ? (
                     <>
                       <span aria-hidden="true" className="text-fg-subtle">
                         ·
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-sm text-fg-subtle">
+                      <span className="text-fg-subtle inline-flex items-center gap-1.5 text-sm">
                         <MapPin className="size-3.5" aria-hidden="true" />
                         {location}
                       </span>
@@ -121,12 +127,12 @@ export function Hero({
             </Reveal>
 
             <Reveal delay={0.1}>
-              <p className="max-w-xl text-lg leading-relaxed text-fg-muted">{bio}</p>
+              <p className="text-fg-muted max-w-xl text-lg leading-relaxed">{bio}</p>
             </Reveal>
 
             <Reveal delay={0.15}>
               <div className="flex flex-wrap items-center gap-3">
-                <Button size="lg" asChild>
+                <Button size="lg" asChild className="shine shine-strong glow-accent">
                   <Link href={`${basePath}/projects`}>
                     {labels.viewProjects}
                     <ArrowRight
@@ -136,7 +142,7 @@ export function Hero({
                   </Link>
                 </Button>
 
-                <Button size="lg" variant="secondary" asChild>
+                <Button size="lg" variant="secondary" asChild className="shine">
                   <Link href={`${basePath}/contact`}>{labels.contactMe}</Link>
                 </Button>
 
@@ -162,7 +168,7 @@ export function Hero({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={social.label}
-                        className="inline-flex size-9 items-center justify-center rounded-pill border border-border bg-surface text-fg-muted transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="rounded-pill border-border bg-surface/60 text-fg-muted hover:border-accent/50 hover:bg-accent-soft hover:text-accent focus-visible:outline-accent inline-flex size-9 items-center justify-center border backdrop-blur-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         {social.icon === "github" ? (
                           <GithubIcon className="size-4" />
@@ -179,13 +185,19 @@ export function Hero({
             {/* Headline stats */}
             {stats.length > 0 ? (
               <Reveal delay={0.25}>
-                <dl className="mt-2 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 sm:grid-cols-4">
+                <dl className="border-border mt-2 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t pt-6 sm:grid-cols-4">
                   {stats.map((stat) => (
                     <div key={stat.label} className="flex flex-col gap-0.5">
-                      <dt className="text-xs uppercase tracking-wide text-fg-subtle">
+                      <dt className="text-fg-subtle text-xs tracking-wide uppercase">
                         {stat.label}
                       </dt>
-                      <dd className="text-2xl font-bold tracking-tight">{stat.value}</dd>
+                      <dd className="text-2xl font-bold tracking-tight">
+                        {typeof stat.value === "number" ? (
+                          <Counter value={stat.value} />
+                        ) : (
+                          stat.value
+                        )}
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -198,49 +210,53 @@ export function Hero({
               ---------------------------------------------------------------- */}
           <Reveal delay={0.15} direction="left">
             <div className="flex justify-center lg:justify-end">
-              <div className="relative">
-                {/* Decorative frame */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-[2rem] border border-accent/20 bg-gradient-to-br from-accent/10 via-transparent to-transparent"
-                />
-
-                <div className="relative overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-card">
-                  {avatarUrl ? (
-                    <UploadAwareImage
-                      src={avatarUrl}
-                      alt={`${name} — portrait`}
-                      width={480}
-                      height={560}
-                      priority
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="flex aspect-[6/7] w-full items-center justify-center bg-gradient-to-br from-accent/15 via-surface to-surface text-7xl font-bold text-fg-subtle"
-                    >
-                      {initials}
-                    </div>
-                  )}
-
-                  {/* Accent bar */}
+              <TiltCard maxTilt={6} className="w-full max-w-sm">
+                <div className="float-slow relative">
+                  {/* Animated gradient frame */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-accent via-accent-hover to-transparent"
+                    className="conic-ring absolute -inset-3 rounded-[2rem] opacity-70 blur-[1px]"
                   />
-                </div>
+                  <div
+                    aria-hidden="true"
+                    className="border-accent/20 from-accent/10 absolute -inset-3 rounded-[2rem] border bg-gradient-to-br via-transparent to-transparent"
+                  />
 
-                {/* Floating badge */}
-                <div
-                  className="absolute -bottom-4 -left-4 hidden items-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 shadow-card sm:inline-flex"
-                >
-                  <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent-soft text-accent">
-                    <Sparkles className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="text-xs font-medium">{title}</span>
+                  <div className="border-border bg-surface shadow-lift relative overflow-hidden rounded-[1.5rem] border">
+                    {avatarUrl ? (
+                      <UploadAwareImage
+                        src={avatarUrl}
+                        alt={`${name} — portrait`}
+                        width={480}
+                        height={560}
+                        priority
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="from-accent/15 via-surface to-surface text-fg-subtle flex aspect-[6/7] w-full items-center justify-center bg-gradient-to-br text-7xl font-bold"
+                      >
+                        {initials}
+                      </div>
+                    )}
+
+                    {/* Accent bar */}
+                    <div
+                      aria-hidden="true"
+                      className="accent-gradient absolute inset-x-0 bottom-0 h-1"
+                    />
+                  </div>
+
+                  {/* Floating badge */}
+                  <div className="glass float-slow rounded-pill border-border bg-surface shadow-card absolute -bottom-4 -left-4 hidden items-center gap-2 border px-4 py-2.5 sm:inline-flex">
+                    <span className="bg-accent-soft text-accent inline-flex size-7 items-center justify-center rounded-full">
+                      <Sparkles className="size-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-medium">{title}</span>
+                  </div>
                 </div>
-              </div>
+              </TiltCard>
             </div>
           </Reveal>
         </div>

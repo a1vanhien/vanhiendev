@@ -34,7 +34,7 @@ export function SectionHeading({
       )}
     >
       {eyebrow ? (
-        <span className="text-xs font-semibold uppercase tracking-widest text-accent">
+        <span className="text-gradient text-xs font-semibold tracking-widest uppercase">
           {eyebrow}
         </span>
       ) : null}
@@ -49,7 +49,7 @@ export function SectionHeading({
         {title}
       </Heading>
       {description ? (
-        <p className={cn("max-w-2xl text-fg-muted", align === "center" && "mx-auto")}>
+        <p className={cn("text-fg-muted max-w-2xl", align === "center" && "mx-auto")}>
           {description}
         </p>
       ) : null}

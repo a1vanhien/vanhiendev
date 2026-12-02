@@ -1,17 +1,35 @@
 import { cn } from "@/lib/utils/cn";
 import type { HTMLAttributes } from "react";
 
+export type CardVariant = "default" | "glass" | "glow";
+
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Adds a hover elevation effect. */
   interactive?: boolean;
+  /**
+   * The surface treatment.
+   *
+   * - `default` — a plain surface.
+   * - `glass` — a translucent, blurred panel (needs something behind it).
+   * - `glow` — a surface with an accent glow and a cursor-tracking border.
+   */
+  variant?: CardVariant;
 }
 
-export function Card({ className, interactive = false, ...props }: CardProps) {
+export function Card({
+  className,
+  interactive = false,
+  variant = "default",
+  ...props
+}: CardProps) {
   return (
     <div
       className={cn(
         "rounded-card border border-border bg-surface",
-        interactive && "transition-colors hover:border-accent/50 hover:bg-surface-raised",
+        variant === "glass" && "glass",
+        variant === "glow" && "card-glow",
+        interactive &&
+          "hover-lift hover:border-accent/50 hover:bg-surface-raised",
         className,
       )}
       {...props}

@@ -197,7 +197,9 @@
     "contactDescription": "Get in touch about a project, a question or collaboration."
   },
   "admin": {
-    "brand": { "label": "Admin" },
+    "brand": {
+      "label": "Admin"
+    },
     "nav": {
       "label": "Admin sections",
       "dashboard": "Dashboard",
@@ -416,7 +418,18 @@
       "linkedinUrl": "LinkedIn URL",
       "allowContactForm": "Allow the contact form",
       "showCookieBanner": "Show the cookie banner",
-      "submit": "Save settings"
+      "submit": "Save settings",
+      "appearance": "Appearance",
+      "accentColor": "Accent colour",
+      "accentColorHint": "The palette drives every accent, gradient and glow on the site. The preview updates instantly — save to keep it.",
+      "accentPalettes": {
+        "indigo": "Indigo",
+        "aurora": "Aurora",
+        "sunset": "Sunset",
+        "emerald": "Emerald",
+        "rose": "Rose",
+        "mono": "Monochrome"
+      }
     },
     "account": {
       "title": "Account",

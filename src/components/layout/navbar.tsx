@@ -74,8 +74,12 @@ export function Navbar({ links, siteName, locale, actions, labels }: NavbarProps
         <nav className="flex h-16 items-center justify-between gap-4" aria-label={labels?.nav ?? "Main"}>
           <Link
             href={`/${locale}`}
-            className="rounded font-semibold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex items-center gap-2 rounded font-semibold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
+            <span
+              aria-hidden="true"
+              className="accent-gradient size-2.5 rounded-full transition-transform group-hover:scale-125"
+            />
             {siteName}
           </Link>
 
@@ -94,7 +98,7 @@ export function Navbar({ links, siteName, locale, actions, labels }: NavbarProps
                 >
                   {link.label}
                   {isActive(link.href) ? (
-                    <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />
+                    <span className="accent-gradient absolute inset-x-3 -bottom-px h-0.5 rounded-full" />
                   ) : null}
                 </Link>
               </li>
@@ -141,8 +145,7 @@ export function Navbar({ links, siteName, locale, actions, labels }: NavbarProps
                       "block rounded-lg px-3 py-3 text-base transition-colors",
                       isActive(link.href)
                         ? "bg-surface-raised text-fg"
-                        : "text-fg-muted hover:bg-surface hover:text-fg",
-                    )}
+                        : "text-fg-muted hover:bg-surface hover:text-fg",                    )}
                   >
                     {link.label}
                   </Link>

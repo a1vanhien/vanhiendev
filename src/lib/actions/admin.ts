@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdminAction } from "@/lib/auth-guards";
 import { BLOG_TAG } from "@/lib/queries/blog";
@@ -368,6 +368,7 @@ export async function saveSettings(input: SettingsInput): Promise<AdminActionRes
     linkedinUrl: blankToNull(data.linkedinUrl),
     allowContactForm: data.allowContactForm ?? true,
     showCookieBanner: data.showCookieBanner ?? false,
+    accentColor: data.accentColor ?? "#6366f1",
   };
 
   const result = await toResult(
@@ -380,6 +381,11 @@ export async function saveSettings(input: SettingsInput): Promise<AdminActionRes
 
   if (result.ok) {
     revalidateTag(SITE_SETTINGS_TAG, "max");
+
+    // The public pages are statically prerendered, so the accent colour
+    // baked into their HTML has to be regenerated. Without this the site
+    // would keep the old palette until the next full build.
+    revalidatePath("/[lang]", "layout");
   }
 
   return result;

@@ -1,11 +1,7 @@
 "use client";
 
 import { Mail } from "lucide-react";
-import {
-  GithubIcon,
-  LinkedinIcon,
-  TwitterIcon,
-} from "@/components/shared/brand-icons";
+import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/shared/brand-icons";
 import { cn } from "@/lib/utils/cn";
 
 export type SocialIconName = "github" | "linkedin" | "twitter" | "email";
@@ -36,7 +32,12 @@ const SIZES = {
   lg: "size-11",
 } as const;
 
-export function SocialLinks({ links, className, size = "md", showLabels = false }: SocialLinksProps) {
+export function SocialLinks({
+  links,
+  className,
+  size = "md",
+  showLabels = false,
+}: SocialLinksProps) {
   if (links.length === 0) return null;
 
   return (
@@ -50,9 +51,9 @@ export function SocialLinks({ links, className, size = "md", showLabels = false 
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface",
-                "text-fg-muted transition-colors hover:border-accent/50 hover:text-fg",
-                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "rounded-pill border-border bg-surface inline-flex items-center justify-center gap-2 border",
+                "text-fg-muted hover:border-accent/50 hover:text-fg transition-colors",
+                "focus-visible:outline-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
                 SIZES[size],
                 showLabels && "w-auto px-4",
               )}

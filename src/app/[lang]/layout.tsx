@@ -4,6 +4,8 @@ import { lang } from "next/root-params";
 import { defaultLocale, isLocale, localeHtmlLang, locales, type Locale } from "@/config/i18n";
 import { SITE_NAME } from "@/config/site";
 import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
+import { accentStyle } from "@/lib/accent-style";
+import { getSiteSettings } from "@/lib/queries/settings";
 import { buildOpenGraph } from "@/lib/seo/metadata";
 import { RootHeadContent } from "@/components/layout/root-head";
 import { ThemeProvider } from "@/components/layout/theme-provider";
@@ -40,7 +42,6 @@ export const viewport: Viewport = {
   ],
   colorScheme: "dark light",
 };
-
 /**
  * Blocking theme bootstrap.
  *
@@ -53,11 +54,16 @@ export default async function RootLayout({
   const locale = await lang();
   const htmlLang = localeHtmlLang[locale as Locale] ?? "en";
 
+  // The accent palette comes from the database — it has to be resolved on the
+  // server so the very first paint already uses the right colours.
+  const settings = await getSiteSettings();
+
   return (
     <html
       lang={htmlLang}
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable}`}
+      style={accentStyle(settings?.accentColor)}
     >
       <head>
         <RootHeadContent />
