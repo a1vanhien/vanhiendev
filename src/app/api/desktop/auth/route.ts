@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { DESKTOP_SCHEME, desktopDeepLink, issueDesktopToken } from "@/lib/desktop";
+import {
+  DESKTOP_SCHEME,
+  desktopCallbackUrl,
+  desktopDeepLink,
+  issueDesktopToken,
+} from "@/lib/desktop";
 
 /**
  * The desktop sign-in page.
@@ -237,6 +242,53 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   const env = process.env;
   const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+  /**
+   * "Sign in with Google" — the browser is sent straight to Google.
+   *
+   * The app opens this URL, so the visitor never sees an intermediate page
+   * of ours: they land on the Google account chooser right away. The flow
+   * itself is the standard better-auth social flow; only the entry point
+   * differs from the interactive form.
+   *
+   * The state is stored by better-auth (in the `verification` table or in a
+   * signed cookie), so it survives the round trip to Google.
+   */
+  if (googleEnabled && url.searchParams.get("provider") === "google") {
+    try {
+      const result = await getAuth().api.signInSocial({
+        body: {
+          provider: "google",
+          callbackURL: desktopCallbackUrl(state),
+          newUserCallbackURL: desktopCallbackUrl(state),
+          errorCallbackURL: `${url.origin}/api/desktop/auth?state=${encodeURIComponent(state)}&error=1`,
+          requestSignUp: true,
+          disableRedirect: true,
+        },
+        headers: request.headers,
+        asResponse: true,
+      });
+
+      // With `asResponse` better-auth hands back a plain `Response`: the JSON
+      // body carries the Google URL and the headers carry the flow state
+      // cookie, which has to travel to the browser so the callback can verify
+      // the round trip.
+      const payload = (await result.json()) as { url?: string };
+      if (payload.url) {
+        const response = NextResponse.redirect(payload.url);
+        for (const cookie of result.headers.getSetCookie()) {
+          response.headers.append("set-cookie", cookie);
+        }
+        return response;
+      }
+    } catch (error) {
+      console.error("[desktop/auth] không khởi tạo được luồng Google:", error);
+      // Fall back to the interactive page, which shows the error.
+      return NextResponse.redirect(
+        `${url.origin}/api/desktop/auth?state=${encodeURIComponent(state)}&error=1`,
+      );
+    }
+  }
 
   const html = renderPage({
     state,

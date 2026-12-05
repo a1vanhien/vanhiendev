@@ -88,6 +88,31 @@ function createAuth() {
       (origin): origin is string => Boolean(origin),
     ),
 
+    /**
+     * Account linking.
+     *
+     * A visitor may create an account with an e-mail + password and later sign
+     * in with Google using the very same address. Without account linking the
+     * Google sign-in would create a *second* user row, so the two accounts
+     * would drift apart (different tiers, different bans, different sessions).
+     *
+     * Google is listed as a trusted provider and `requireLocalEmailVerified`
+     * is turned off: the local account of the site owner is created by the
+     * seed script and is therefore never "verified" in the local sense, but
+     * Google does verify the address of the account it hands over. The
+     * takeover risk that the default guard protects against does not apply
+     * here, because the e-mail addresses of this site are managed by its
+     * owner and not open for sign-up with an unverified address.
+     */
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+        requireLocalEmailVerified: false,
+        updateUserInfoOnLink: true,
+      },
+    },
+
     rateLimit: {
       enabled: true,
       window: 60 * 15, // 15 minutes

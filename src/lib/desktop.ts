@@ -245,3 +245,15 @@ export function desktopDeepLink(params: { token: string; state: string }): strin
   const query = new URLSearchParams({ token: params.token, state: params.state });
   return `${scheme}://auth?${query.toString()}`;
 }
+
+/**
+ * Build the URL the browser is sent back to after the sign-in.
+ *
+ * It is an absolute URL on the site itself, because better-auth has to hand
+ * the finished session over to a route that can read the session cookie.
+ */
+export function desktopCallbackUrl(state: string): string {
+  const env = getServerEnv({ strict: false });
+  const base = (env.NEXT_PUBLIC_SITE_URL || env.BETTER_AUTH_URL).replace(/\/+$/, "");
+  return `${base}/api/desktop/callback?state=${encodeURIComponent(state)}`;
+}
