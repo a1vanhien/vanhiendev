@@ -194,7 +194,89 @@
     "blogTitle": "Bài viết",
     "blogDescription": "Ghi chép về kỹ thuật, kiến trúc hệ thống và những công cụ xung quanh.",
     "contactTitle": "Liên hệ",
-    "contactDescription": "Liên hệ về dự án, câu hỏi hoặc cơ hội hợp tác."
+    "contactDescription": "Liên hệ về dự án, câu hỏi hoặc cơ hội hợp tác.",
+    "hienMonitorTitle": "Hien-monitor",
+    "hienMonitorDescription": "Biến kịch bản thành video đồ hoạ chuyển động — ngay trên máy tính của bạn."
+  },
+  "account": {
+    "eyebrow": "Tài khoản",
+    "title": "Tài khoản của tôi",
+    "description": "Quản lý phiên đăng nhập và các thiết bị đang dùng Hien-monitor.",
+    "signedInAs": "Đang đăng nhập với",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất…",
+    "signOutDesktop": "Đăng xuất ứng dụng trên máy",
+    "revoking": "Đang thu hồi…",
+    "revokeDone": "Đã đăng xuất ứng dụng trên mọi máy.",
+    "revokeFailed": "Không thu hồi được. Vui lòng thử lại.",
+    "signInSubmit": "Đăng nhập",
+    "signInSubmitting": "Đang đăng nhập…",
+    "googleSignIn": "Đăng nhập với Google",
+    "noAccount": "Chưa có tài khoản?"
+  },
+  "register": {
+    "eyebrow": "Tài khoản",
+    "title": "Tạo tài khoản",
+    "description": "Tạo tài khoản để mở khoá Hien-monitor. Mọi tài khoản đăng ký đều có gói Cơ bản miễn phí.",
+    "name": "Tên hiển thị",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Tạo tài khoản",
+    "submitting": "Đang tạo…",
+    "google": "Đăng ký với Google",
+    "googleSubmitting": "Đang mở Google…",
+    "orDivider": "hoặc",
+    "haveAccount": "Đã có tài khoản?",
+    "signIn": "Đăng nhập",
+    "errorGeneric": "Không tạo được tài khoản. Vui lòng thử lại.",
+    "errorEmailTaken": "Email này đã được dùng. Hãy đăng nhập thay vì đăng ký.",
+    "success": "Đã tạo tài khoản — đang chuyển hướng…"
+  },
+  "hienMonitor": {
+    "eyebrow": "Ứng dụng máy tính",
+    "title": "Hien-monitor",
+    "description": "Biến kịch bản thành video đồ hoạ chuyển động — ngay trên máy tính của bạn. Kịch bản, lồng tiếng, phụ đề, chuyển động 2D và 3D, dựng hoàn toàn trên máy với Remotion và Three.js.",
+    "featuresTitle": "Ứng dụng làm được gì",
+    "features": {
+      "script": {
+        "title": "Kịch bản thành video",
+        "description": "Dán kịch bản và chọn một mẫu — ứng dụng tự dựng cảnh, thời lượng và chuyển động."
+      },
+      "local": {
+        "title": "Chạy hoàn toàn trên máy",
+        "description": "Việc dựng video diễn ra ngay trên máy bạn. Video và kịch bản không rời khỏi máy tính."
+      },
+      "voice": {
+        "title": "Lồng tiếng và phụ đề",
+        "description": "Tách phụ đề, dịch và lồng tiếng khớp hình trong một quy trình duy nhất."
+      },
+      "motion": {
+        "title": "Chuyển động 2D và 3D",
+        "description": "Biểu đồ, bản đồ, sơ đồ và cảnh 3D được dựng từng khung hình bằng Remotion và Three.js."
+      }
+    },
+    "pricingTitle": "Miễn phí cho mọi tài khoản",
+    "pricingDescription": "Tạo tài khoản để mở khoá Hien-monitor. Mọi tài khoản đăng ký đều bắt đầu với gói Cơ bản — không cần mua thêm.",
+    "cta": "Tạo tài khoản miễn phí",
+    "ctaSecondary": "Tôi đã có tài khoản",
+    "downloadTitle": "Tải về",
+    "downloadDescription": "Bộ cài là một file .exe duy nhất cho Windows.",
+    "platforms": "Windows 10/11 · x64",
+    "faqTitle": "Câu hỏi thường gặp",
+    "faq": {
+      "login": {
+        "question": "Đăng nhập thế nào?",
+        "answer": "Mở ứng dụng và bấm \"Đăng nhập\". Một cửa sổ trình duyệt mở ra để bạn dùng Google hoặc email và mật khẩu. Ứng dụng tự nhận phiên đăng nhập."
+      },
+      "offline": {
+        "question": "Có cần mạng không?",
+        "answer": "Có, chỉ để kiểm tra quyền sử dụng và tải model AI lần đầu. Quá trình dựng video hoàn toàn chạy ngoại tuyến."
+      },
+      "device": {
+        "question": "Dùng được trên nhiều máy không?",
+        "answer": "Được. Đăng nhập ở máy thứ hai sẽ đăng xuất máy thứ nhất."
+      }
+    }
   },
   "admin": {
     "brand": {
@@ -210,7 +292,8 @@
       "experience": "Kinh nghiệm",
       "messages": "Tin nhắn",
       "settings": "Cài đặt",
-      "account": "Tài khoản"
+      "account": "Tài khoản",
+      "users": "Tài khoản"
     },
     "topBar": {
       "signedInAs": "Đang đăng nhập với",
@@ -241,7 +324,9 @@
       "backToProjects": "Quay lại danh sách dự án",
       "backToBlog": "Quay lại danh sách bài viết",
       "backToSkills": "Quay lại danh sách kỹ năng",
-      "backToExperience": "Quay lại danh sách kinh nghiệm"
+      "backToExperience": "Quay lại danh sách kinh nghiệm",
+      "yes": "Có",
+      "no": "Không"
     },
     "dashboard": {
       "title": "Bảng điều khiển",
@@ -485,6 +570,53 @@
       "devops": "DevOps",
       "tool": "Công cụ",
       "other": "Khác"
+    },
+    "users": {
+      "title": "Tài khoản",
+      "description": "Quản lý các tài khoản đã đăng ký trên website — tổng cộng {count}.",
+      "statsLabel": "Thống kê tài khoản",
+      "totalAccounts": "Tổng tài khoản",
+      "admins": "Quản trị viên",
+      "licensed": "Được cấp quyền (BASIC/PRO)",
+      "bannedCount": "Đã cấm",
+      "search": "Tìm tài khoản",
+      "searchPlaceholder": "Tìm theo email hoặc tên…",
+      "empty": "Không có tài khoản nào khớp.",
+      "tableAccount": "Tài khoản",
+      "tableTier": "Gói",
+      "tableRole": "Vai trò",
+      "tableJoined": "Ngày đăng ký",
+      "tableStatus": "Trạng thái",
+      "statusActive": "Đang hoạt động",
+      "statusBanned": "Đã cấm",
+      "roleAdmin": "Quản trị",
+      "roleUser": "Người dùng",
+      "providers": "Phương thức đăng nhập",
+      "activeTokens": "Phiên desktop đang hoạt động",
+      "emailVerified": "Email đã xác minh",
+      "banReason": "Lý do cấm",
+      "tierLabel": "Gói desktop",
+      "expiryLabel": "Hết hạn ngày",
+      "saveTier": "Lưu gói",
+      "tierUpdated": "Đã cập nhật gói.",
+      "newPassword": "Mật khẩu mới",
+      "newPasswordHint": "Tối thiểu 8 ký tự",
+      "setPassword": "Đặt mật khẩu",
+      "passwordUpdated": "Đã đổi mật khẩu.",
+      "revokeTokens": "Thu hồi phiên desktop",
+      "tokensRevoked": "Đã thu hồi các phiên desktop.",
+      "makeAdmin": "Cấp quyền quản trị",
+      "removeAdminRole": "Gỡ quyền quản trị",
+      "roleGranted": "Tài khoản đã là quản trị viên.",
+      "roleRevoked": "Đã gỡ quyền quản trị viên.",
+      "ban": "Cấm tài khoản",
+      "unban": "Bỏ cấm tài khoản",
+      "banned": "Đã cấm tài khoản.",
+      "unbanned": "Đã bỏ cấm tài khoản.",
+      "deleteConfirm": "Xoá tài khoản này cùng toàn bộ dữ liệu? Thao tác không thể hoàn tác.",
+      "deleted": "Đã xoá tài khoản.",
+      "tierDefault": "mặc định",
+      "tierDefaultHint": "Chưa có bản quyền — gói mặc định được cấp khi đăng nhập lần đầu."
     }
   }
 }

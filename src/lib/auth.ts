@@ -30,6 +30,23 @@ let cached: Auth | null = null;
 function createAuth() {
   const env = getServerEnv({ strict: false });
 
+  /**
+   * Google sign-in is optional: the provider is only registered when the
+   * credentials are configured, so the app still works with email/password
+   * alone.
+   */
+  const socialProviders = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? {
+        google: {
+          clientId: env.GOOGLE_CLIENT_ID,
+          clientSecret: env.GOOGLE_CLIENT_SECRET,
+          // The desktop app asks for the e-mail address so it can display it
+          // in the account screen.
+          prompt: "select_account" as const,
+        },
+      }
+    : undefined;
+
   return betterAuth({
     appName: "Văn Hiến",
     baseURL: env.BETTER_AUTH_URL,
@@ -39,11 +56,13 @@ function createAuth() {
       provider: "postgresql",
     }),
 
+    ...(socialProviders ? { socialProviders } : {}),
+
     emailAndPassword: {
       enabled: true,
-      // The seeded admin account is the only way in; visitors can never
-      // register an account of their own.
-      disableSignUp: true,
+      // Visitors may register their own account — the desktop application
+      // needs a way to create an account from inside the app.
+      disableSignUp: false,
       minPasswordLength: 8,
       maxPasswordLength: 128,
       requireEmailVerification: false,
@@ -75,6 +94,10 @@ function createAuth() {
       max: 20, // 20 requests per window per IP
       customRules: {
         "/sign-in/email": { window: 60 * 15, max: 5 },
+        // The desktop app opens the sign-in page in the browser, so a handful
+        // of page loads per sign-in attempt is normal.
+        "/sign-in/social": { window: 60 * 15, max: 10 },
+        "/sign-up/email": { window: 60 * 15, max: 5 },
       },
     },
 

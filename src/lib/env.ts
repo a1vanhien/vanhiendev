@@ -45,6 +45,38 @@ const serverEnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
   BETTER_AUTH_URL: z.url("BETTER_AUTH_URL must be a valid URL"),
 
+  /**
+   * Google OAuth client credentials.
+   *
+   * Optional: when they are absent the Google sign-in button is not rendered
+   * and only email/password sign-in is available. When present, the Google
+   * social provider is enabled on the better-auth instance.
+   */
+  GOOGLE_CLIENT_ID: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+  GOOGLE_CLIENT_SECRET: z.preprocess(emptyStringAsUndefined, z.string().optional()),
+
+  /**
+   * The desktop application identifier the entitlements API serves.
+   *
+   * The desktop app sends `?app=<this value>` and the server must answer
+   * for the same identifier, otherwise the client rejects the response.
+   */
+  DESKTOP_APP_ID: z.string().default("hien-monitor"),
+
+  /**
+   * The custom URL scheme the desktop app registers with the OS.
+   *
+   * After a successful sign-in the server redirects the browser to
+   * `<DESKTOP_SCHEME>://auth?token=<jwt>&state=<state>` so the running app can
+   * pick the token up. Only schemes listed here are accepted.
+   */
+  DESKTOP_SCHEME: z.string().default("hienmonitor"),
+
+  /**
+   * Lifetime of a desktop access token, in seconds (default 30 days).
+   */
+  DESKTOP_TOKEN_TTL: z.coerce.number().int().positive().default(60 * 60 * 24 * 30),
+
   // --- Site ---------------------------------------------------------------
   NEXT_PUBLIC_SITE_URL: z.url("NEXT_PUBLIC_SITE_URL must be a valid URL"),
   REVALIDATE_SECRET: z.string().min(16, "REVALIDATE_SECRET must be at least 16 characters"),

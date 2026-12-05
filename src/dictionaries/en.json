@@ -194,7 +194,89 @@
     "blogTitle": "Blog",
     "blogDescription": "Notes on engineering, architecture and the tools in between.",
     "contactTitle": "Contact",
-    "contactDescription": "Get in touch about a project, a question or collaboration."
+    "contactDescription": "Get in touch about a project, a question or collaboration.",
+    "hienMonitorTitle": "Hien-monitor",
+    "hienMonitorDescription": "Turn a script into an animated video — right on your own computer."
+  },
+  "account": {
+    "eyebrow": "Account",
+    "title": "My account",
+    "description": "Manage your session and the devices running Hien-monitor.",
+    "signedInAs": "Signed in as",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutDesktop": "Sign out the desktop app",
+    "revoking": "Revoking…",
+    "revokeDone": "The desktop app has been signed out on every machine.",
+    "revokeFailed": "Could not revoke the session. Please try again.",
+    "signInSubmit": "Sign in",
+    "signInSubmitting": "Signing in…",
+    "googleSignIn": "Sign in with Google",
+    "noAccount": "No account yet?"
+  },
+  "register": {
+    "eyebrow": "Account",
+    "title": "Create an account",
+    "description": "Create an account to unlock Hien-monitor. Every registered account starts with the free Basic tier.",
+    "name": "Display name",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Create account",
+    "submitting": "Creating…",
+    "google": "Sign up with Google",
+    "googleSubmitting": "Opening Google…",
+    "orDivider": "or",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "errorGeneric": "Could not create the account. Please try again.",
+    "errorEmailTaken": "That e-mail address is already in use. Sign in instead.",
+    "success": "Account created — redirecting…"
+  },
+  "hienMonitor": {
+    "eyebrow": "Desktop app",
+    "title": "Hien-monitor",
+    "description": "Turn a script into an animated video — right on your own computer. Script, voice-over, subtitles, 2D and 3D motion, rendered locally with Remotion and Three.js.",
+    "featuresTitle": "What it does",
+    "features": {
+      "script": {
+        "title": "Script to video",
+        "description": "Paste a script and pick a template — the app builds the scenes, timing and motion for you."
+      },
+      "local": {
+        "title": "Everything runs locally",
+        "description": "Rendering happens on your machine. Your footage and scripts never leave the computer."
+      },
+      "voice": {
+        "title": "Voice and subtitles",
+        "description": "Subtitle extraction, translation and a matching text-to-speech voice in one pipeline."
+      },
+      "motion": {
+        "title": "2D and 3D motion",
+        "description": "Charts, maps, diagrams and 3D scenes rendered frame by frame with Remotion and Three.js."
+      }
+    },
+    "pricingTitle": "Free for every account",
+    "pricingDescription": "Create an account to unlock Hien-monitor. Every registered account starts with the Basic tier — no purchase required.",
+    "cta": "Create a free account",
+    "ctaSecondary": "I already have an account",
+    "downloadTitle": "Download",
+    "downloadDescription": "The installer is a single .exe for Windows.",
+    "platforms": "Windows 10/11 · x64",
+    "faqTitle": "Questions",
+    "faq": {
+      "login": {
+        "question": "How do I sign in?",
+        "answer": "Open the app and press \"Sign in\". A browser window opens where you can use Google or your e-mail and password. The app picks up the session automatically."
+      },
+      "offline": {
+        "question": "Does it need an internet connection?",
+        "answer": "Yes, only to check your licence and to download the AI models the first time. Rendering itself is fully offline."
+      },
+      "device": {
+        "question": "Can I use it on several computers?",
+        "answer": "Yes. Signing in on a second machine signs the first one out."
+      }
+    }
   },
   "admin": {
     "brand": {
@@ -210,7 +292,8 @@
       "experience": "Experience",
       "messages": "Messages",
       "settings": "Settings",
-      "account": "Account"
+      "account": "Account",
+      "users": "Users"
     },
     "topBar": {
       "signedInAs": "Signed in as",
@@ -241,7 +324,9 @@
       "backToProjects": "Back to projects",
       "backToBlog": "Back to blog",
       "backToSkills": "Back to skills",
-      "backToExperience": "Back to experience"
+      "backToExperience": "Back to experience",
+      "yes": "Yes",
+      "no": "No"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -485,6 +570,53 @@
       "devops": "DevOps",
       "tool": "Tool",
       "other": "Other"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage the accounts registered on the website — {count} in total.",
+      "statsLabel": "Account statistics",
+      "totalAccounts": "Total accounts",
+      "admins": "Administrators",
+      "licensed": "Licensed (BASIC/PRO)",
+      "bannedCount": "Banned",
+      "search": "Search accounts",
+      "searchPlaceholder": "Search by e-mail or name…",
+      "empty": "No account matches the search.",
+      "tableAccount": "Account",
+      "tableTier": "Tier",
+      "tableRole": "Role",
+      "tableJoined": "Joined",
+      "tableStatus": "Status",
+      "statusActive": "Active",
+      "statusBanned": "Banned",
+      "roleAdmin": "Admin",
+      "roleUser": "User",
+      "providers": "Sign-in providers",
+      "activeTokens": "Active desktop tokens",
+      "emailVerified": "E-mail verified",
+      "banReason": "Ban reason",
+      "tierLabel": "Desktop tier",
+      "expiryLabel": "Expires on",
+      "saveTier": "Save tier",
+      "tierUpdated": "The tier has been updated.",
+      "newPassword": "New password",
+      "newPasswordHint": "At least 8 characters",
+      "setPassword": "Set password",
+      "passwordUpdated": "The password has been changed.",
+      "revokeTokens": "Revoke desktop tokens",
+      "tokensRevoked": "The desktop sessions have been revoked.",
+      "makeAdmin": "Make administrator",
+      "removeAdminRole": "Remove admin role",
+      "roleGranted": "The account is now an administrator.",
+      "roleRevoked": "The administrator role has been removed.",
+      "ban": "Ban account",
+      "unban": "Unban account",
+      "banned": "The account has been banned.",
+      "unbanned": "The account has been unbanned.",
+      "deleteConfirm": "Delete this account and all of its data? This cannot be undone.",
+      "deleted": "The account has been deleted.",
+      "tierDefault": "default",
+      "tierDefaultHint": "No entitlement row yet — the default tier is granted on first sign-in."
     }
   }
 }

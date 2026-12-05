@@ -12,6 +12,7 @@ import {
   Settings,
   Sparkles,
   User,
+  Users,
   Wrench,
 } from "lucide-react";
 import { useAdminDictionary } from "@/components/admin/admin-locale-provider";
@@ -36,7 +37,8 @@ export interface AdminNavItem {
     | "experience"
     | "messages"
     | "settings"
-    | "account";
+    | "account"
+    | "users";
   icon:
     | "dashboard"
     | "profile"
@@ -46,7 +48,8 @@ export interface AdminNavItem {
     | "experience"
     | "messages"
     | "settings"
-    | "account";
+    | "account"
+    | "users";
 }
 
 export const adminNavItems: AdminNavItem[] = [
@@ -57,6 +60,7 @@ export const adminNavItems: AdminNavItem[] = [
   { href: "/admin/skills", labelKey: "skills", icon: "skills" },
   { href: "/admin/experience", labelKey: "experience", icon: "experience" },
   { href: "/admin/messages", labelKey: "messages", icon: "messages" },
+  { href: "/admin/users", labelKey: "users", icon: "users" },
   { href: "/admin/settings", labelKey: "settings", icon: "settings" },
   { href: "/admin/account", labelKey: "account", icon: "account" },
 ];
@@ -71,6 +75,7 @@ const ICONS = {
   messages: Inbox,
   settings: Settings,
   account: KeyRound,
+  users: Users,
 } as const;
 
 export function AdminNav() {

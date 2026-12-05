@@ -8,13 +8,13 @@
 // Docs: https://www.prisma.io/docs/orm/prisma-schema/overview/generators
 
 generator client {
-  provider            = "prisma-client"
-  output              = "../src/generated/prisma"
-  runtime             = "nodejs"
-  moduleFormat        = "esm"
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
   generatedFileExtension = "ts"
   // `tsx` (used for the seed script) cannot resolve generated `.js` import specifiers.
-  importFileExtension = "ts"
+  importFileExtension    = "ts"
 }
 
 datasource db {
@@ -44,8 +44,14 @@ model User {
   sessions Session[]
   accounts Account[]
 
-  @@map("user")
+  /// Desktop access tokens issued to the Hien-monitor desktop application.
+  desktopTokens DesktopToken[]
+
+  /// Per-application entitlements (tier / expiry) for this user.
+  entitlements AppEntitlement[]
+
   @@index([role])
+  @@map("user")
 }
 
 model Session {
@@ -63,8 +69,8 @@ model Session {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("session")
   @@index([userId])
+  @@map("session")
 }
 
 model Account {
@@ -84,8 +90,8 @@ model Account {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("account")
   @@index([userId])
+  @@map("account")
 }
 
 model Verification {
@@ -96,8 +102,64 @@ model Verification {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  @@map("verification")
   @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Desktop application (Hien-monitor)
+// ---------------------------------------------------------------------------
+
+/// A short-lived access token handed to the desktop application.
+///
+/// The desktop client stores the JWT locally (encrypted with Electron's
+/// `safeStorage`) and sends it back as `Authorization: Bearer <jwt>` on every
+/// entitlements request. The `tokenId` claim of that JWT points at one row
+/// here, which is what makes revocation possible: setting `revokedAt` (or
+/// deleting the row) invalidates the token immediately, even though the JWT
+/// itself has not expired yet.
+model DesktopToken {
+  id        String    @id @default(uuid())
+  /// The `jti` claim of the issued JWT. Unique — one row per issued token.
+  tokenId   String    @unique
+  userId    String
+  /// The application identifier the token was issued for ("hien-monitor").
+  app       String
+  /// The OAuth `state` value of the sign-in request that produced this token.
+  state     String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  /// Set when the token was revoked (sign-out elsewhere, ban, …).
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([app])
+  @@index([expiresAt])
+  @@map("desktop_token")
+}
+
+/// What a user is allowed to do in one application.
+///
+/// `tier` is one of FREE / BASIC / PRO — the desktop app treats BASIC and
+/// PRO as "licensed" and FREE as "not licensed". `expiresAt` is null for an
+/// entitlement that never expires.
+model AppEntitlement {
+  id        String    @id @default(uuid())
+  userId    String
+  /// The application identifier ("hien-monitor").
+  app       String
+  tier      String    @default("FREE")
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, app])
+  @@index([app])
+  @@map("app_entitlement")
 }
 
 // ---------------------------------------------------------------------------
@@ -106,7 +168,7 @@ model Verification {
 // ---------------------------------------------------------------------------
 
 model Profile {
-  id        String @id @default("default")
+  id        String  @id @default("default")
   fullName  String
   title     String
   avatarUrl String?
@@ -115,11 +177,11 @@ model Profile {
   shortBio String
   bio      String
 
-  email String?
-  phone String?
+  email    String?
+  phone    String?
   location String?
 
-  availableForWork Boolean @default(true)
+  availableForWork  Boolean @default(true)
   yearsOfExperience Int     @default(0)
 
   githubUrl   String?
@@ -128,7 +190,7 @@ model Profile {
   websiteUrl  String?
 
   /// Learning journey narrative (Markdown).
-  journey String?
+  journey   String?
   /// Technology interests.
   interests String[] @default([])
 
@@ -147,16 +209,16 @@ model Profile {
 // ---------------------------------------------------------------------------
 
 model Project {
-  id          String  @id @default(uuid())
-  slug        String  @unique
+  id          String @id @default(uuid())
+  slug        String @unique
   title       String
   summary     String
   description String
 
   /// Structured detail-page sections.
-  problem   String?
-  solution  String?
-  features  String[] @default([])
+  problem  String?
+  solution String?
+  features String[] @default([])
 
   thumbnailUrl String?
   githubUrl    String?
@@ -178,27 +240,27 @@ model Project {
   images ProjectImage[]
   skills ProjectSkill[]
 
-  @@map("project")
   @@index([isPublished, isFeatured])
   @@index([isPublished, order])
   @@index([slug])
+  @@map("project")
 }
 
 model ProjectImage {
-  id        String @id @default(uuid())
+  id        String  @id @default(uuid())
   projectId String
   url       String
   alt       String
   caption   String?
-  order     Int    @default(0)
+  order     Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  @@map("project_image")
   @@index([projectId, order])
+  @@map("project_image")
 }
 
 // ---------------------------------------------------------------------------
@@ -206,30 +268,30 @@ model ProjectImage {
 // ---------------------------------------------------------------------------
 
 model Skill {
-  id       String @id @default(uuid())
-  name     String
-  category String @default("other")
+  id         String  @id @default(uuid())
+  name       String
+  category   String  @default("other")
   /// Proficiency 1-5. Clamped by Zod at the application boundary.
-  level    Int    @default(3)
-  icon     String?
-  url      String?
+  level      Int     @default(3)
+  icon       String?
+  url        String?
   yearsOfUse Int?
-  order    Int    @default(0)
+  order      Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   projects ProjectSkill[]
 
-  @@map("skill")
   @@index([category, order])
+  @@map("skill")
 }
 
 model ProjectSkill {
   projectId String
   skillId   String
   /// Optional display order within the project's tech-stack list.
-  order     Int @default(0)
+  order     Int    @default(0)
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
@@ -260,31 +322,31 @@ model Experience {
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@map("experience")
   @@index([profileId, order])
   @@index([isCurrent])
+  @@map("experience")
 }
 
 model Education {
-  id            String    @id @default(uuid())
-  profileId     String
-  institution   String
-  degree        String
-  fieldOfStudy  String?
-  description   String?
-  startDate     DateTime?
-  endDate       DateTime?
-  grade         String?
-  url           String?
-  order         Int       @default(0)
+  id           String    @id @default(uuid())
+  profileId    String
+  institution  String
+  degree       String
+  fieldOfStudy String?
+  description  String?
+  startDate    DateTime?
+  endDate      DateTime?
+  grade        String?
+  url          String?
+  order        Int       @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@map("education")
   @@index([profileId, order])
+  @@map("education")
 }
 
 model Certificate {
@@ -304,8 +366,8 @@ model Certificate {
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@map("certificate")
   @@index([profileId, order])
+  @@map("certificate")
 }
 
 // ---------------------------------------------------------------------------
@@ -313,19 +375,19 @@ model Certificate {
 // ---------------------------------------------------------------------------
 
 model BlogPost {
-  id        String @id @default(uuid())
-  slug      String @unique
-  title     String
-  excerpt   String
+  id            String  @id @default(uuid())
+  slug          String  @unique
+  title         String
+  excerpt       String
   /// Markdown source. Rendered + sanitised server-side (never raw HTML).
-  content   String
+  content       String
   coverImageUrl String?
 
-  status      String    @default("draft")
-  publishedAt DateTime?
-  readingTimeMinutes Int @default(1)
-  viewCount   Int       @default(0)
-  isFeatured  Boolean   @default(false)
+  status             String    @default("draft")
+  publishedAt        DateTime?
+  readingTimeMinutes Int       @default(1)
+  viewCount          Int       @default(0)
+  isFeatured         Boolean   @default(false)
 
   seoTitle       String?
   seoDescription String?
@@ -336,14 +398,14 @@ model BlogPost {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  category BlogCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   tags     BlogPostTag[]
 
-  @@map("blog_post")
   @@index([status, publishedAt])
   @@index([categoryId])
   @@index([isFeatured])
   @@index([slug])
+  @@map("blog_post")
 }
 
 model BlogCategory {
@@ -358,8 +420,8 @@ model BlogCategory {
 
   posts BlogPost[]
 
-  @@map("blog_category")
   @@index([order])
+  @@map("blog_category")
 }
 
 model BlogTag {
@@ -397,8 +459,8 @@ model ContactMessage {
   subject String?
   message String
 
-  isRead  Boolean @default(false)
-  isSpam  Boolean @default(false)
+  isRead Boolean @default(false)
+  isSpam Boolean @default(false)
 
   /// Hashed IP — the raw IP is never persisted (privacy).
   ipHash    String?
@@ -406,25 +468,25 @@ model ContactMessage {
 
   createdAt DateTime @default(now())
 
-  @@map("contact_message")
   @@index([isRead, isSpam])
   @@index([createdAt])
+  @@map("contact_message")
 }
 
 model SiteSettings {
-  id                String   @id @default("default")
+  id                String  @id @default("default")
   siteName          String
   siteUrl           String
   siteDescription   String
   defaultOgImageUrl String?
-  defaultTheme      String   @default("system")
-  accentColor       String   @default("#6366f1")
+  defaultTheme      String  @default("system")
+  accentColor       String  @default("#6366f1")
 
-  email        String?
-  phone        String?
-  githubUrl    String?
-  linkedinUrl  String?
-  twitterUrl   String?
+  email          String?
+  phone          String?
+  githubUrl      String?
+  linkedinUrl    String?
+  twitterUrl     String?
   contactToEmail String?
 
   allowContactForm Boolean @default(true)

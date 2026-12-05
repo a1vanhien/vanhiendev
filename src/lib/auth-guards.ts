@@ -59,7 +59,7 @@ export async function requireAdmin(next?: string): Promise<Awaited<ReturnType<ty
  * Used by Server Actions. Throwing (rather than redirecting) keeps the
  * mutation atomic: nothing is written when the check fails.
  */
-export async function requireAdminAction(): Promise<Awaited<ReturnType<typeof getAdminSession>>> {
+export async function requireAdminAction(): Promise<NonNullable<Awaited<ReturnType<typeof getAdminSession>>>> {
   const session = await getAdminSession();
 
   if (!session) {

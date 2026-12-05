@@ -46,3 +46,4 @@ Thumbs.db
 
 # Local development logs and scratch files
 .tmp-*
+dev.log
