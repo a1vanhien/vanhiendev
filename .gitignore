@@ -47,3 +47,8 @@ Thumbs.db
 # Local development logs and scratch files
 .tmp-*
 dev.log
+
+# Local deployment helper (contains server credentials)
+tools/
+.pglite.bak/
+
